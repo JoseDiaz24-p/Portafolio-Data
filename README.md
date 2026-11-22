@@ -1,164 +1,67 @@
-\# Portafolio de Data Engineering
+**Portafolio de Datos**
 
+Soy José Díaz, Analista Programador titulado de INACAP.
 
+En este repositorio comparto proyectos que he desarrollado para practicar y ampliar mis conocimientos en análisis e ingeniería de datos.
 
-Portafolio personal enfocado en el desarrollo de soluciones de \*\*Data Engineering\*\*, con proyectos prácticos orientados a la extracción, transformación, validación, almacenamiento y procesamiento de datos.
+He trabajado con Python, Pandas y SQL en proyectos que incluyen extracción de información desde archivos y APIs, limpieza de datos, consultas a bases de datos y desarrollo de procesos ETL. También he utilizado herramientas como PostgreSQL, SQLite y Docker.
 
+Actualmente estoy profundizando en el análisis de datos, principalmente en el uso de SQL, Python y herramientas de visualización. Mi objetivo es seguir adquiriendo experiencia práctica y aplicar estos conocimientos en un entorno laboral.
 
+Tecnologías y herramientas
 
-Actualmente estoy construyendo y ampliando este portafolio mediante proyectos basados en datos reales, APIs públicas y datasets abiertos, con el objetivo de desarrollar experiencia práctica en procesos de datos similares a los utilizados en entornos profesionales.
+**Lenguajes y análisis de datos**
+- Python
+- Pandas
+- SQL
 
+**Bases de datos**
+- PostgreSQL
+- SQLite
+- Supabase
 
+**Procesamiento e integración de datos**
+- Pipelines ETL
+- APIs REST
+- Limpieza y validación de datos
 
-\## 🛠️ Tecnologías
+**Herramientas de desarrollo**
+- Docker
+- Git / GitHub
 
+**Visualización de datos**
+- Power BI (en aprendizaje)
 
+- ## Proyectos
 
-\- Python
+### 01. Credit Card Fraud Pipeline
 
-\- Pandas
+Proyecto de procesamiento de transacciones con datos relacionados con fraude en tarjetas de crédito.
 
-\- SQL
+El trabajo se centra en la preparación de los datos mediante Python y Pandas, su almacenamiento en SQLite y el uso de SQL para realizar consultas sobre la información procesada.
 
-\- PostgreSQL
+**Tecnologías:** Python, Pandas, SQL, SQLite y Docker.
 
-\- SQLite
+### 02. BNPL Data Pipeline
 
-\- Supabase
+Proyecto basado en un escenario financiero de compra ahora y paga después (Buy Now, Pay Later).
 
-\- Docker
+Incluye procesos de transformación y validación de datos, además de consultas SQL para trabajar con la información almacenada.
 
-\- APIs REST
+**Tecnologías:** Python, Pandas, SQL, SQLite y Docker.
 
-\- Power BI
+### 03. Fintech Data Experience Agent
 
-\- Git / GitHub
+Proyecto que combina procesamiento de datos financieros con consultas a una base de datos y una capa de interacción mediante un agente.
 
+Utiliza Python y SQL para trabajar con los datos e incorpora Gemini API como parte de la integración.
 
+**Tecnologías:** Python, Pandas, SQL, SQLite, Docker y Gemini API.
 
-\## 📂 Data Engineering
+### 04. Real-Time Public API Data Pipeline
 
+Proyecto orientado a obtener información periódicamente desde una API pública.
 
+Los datos pasan por procesos de extracción y transformación antes de almacenarse en PostgreSQL/Supabase, con el propósito de utilizarlos posteriormente en consultas y visualizaciones.
 
-Los proyectos de Data Engineering se encuentran en:
-
-
-
-➡️ \[Ver proyectos de Data Engineering](./data-engineer/)
-
-
-
-Actualmente incluyen proyectos relacionados con:
-
-
-
-\- Desarrollo de pipelines ETL
-
-\- Extracción de datos desde archivos y APIs
-
-\- Limpieza y transformación de datos
-
-\- Validación y calidad de datos
-
-\- Consultas SQL
-
-\- Carga de datos en bases de datos
-
-\- Procesamiento incremental
-
-\- Integración con servicios externos
-
-\- Contenedorización con Docker
-
-
-
-\## 🚀 Proyectos
-
-
-
-\### 01 - Credit Card Fraud Pipeline
-
-
-
-Pipeline ETL orientado al procesamiento y análisis de transacciones con información relacionada con fraude.
-
-
-
-\*\*Tecnologías:\*\* Python, Pandas, SQL, SQLite, Docker.
-
-
-
-\### 02 - BNPL Data Pipeline
-
-
-
-Pipeline de procesamiento de datos para un escenario de Buy Now, Pay Later (BNPL), incorporando validaciones de calidad, transformación y análisis mediante SQL.
-
-
-
-\*\*Tecnologías:\*\* Python, Pandas, SQL, SQLite, Docker.
-
-
-
-\### 03 - Fintech Data Experience Agent
-
-
-
-Pipeline de datos para un escenario fintech, incorporando transformación de datos, consultas analíticas y una capa de interacción mediante un agente conectado a una base de datos.
-
-
-
-\*\*Tecnologías:\*\* Python, Pandas, SQL, SQLite, Docker, Gemini API.
-
-
-
-\### 04 - Real-Time Public API Data Pipeline
-
-
-
-Pipeline orientado a la extracción periódica de información desde una API pública, transformación de los datos y carga en PostgreSQL/Supabase para su posterior análisis y visualización.
-
-
-
-\*\*Tecnologías:\*\* Python, Pandas, APIs REST, PostgreSQL, Supabase, Power BI, Docker.
-
-
-
-\## 🎯 Objetivo
-
-
-
-Continuar desarrollando proyectos de Data Engineering aumentando progresivamente su complejidad e incorporando conceptos como:
-
-
-
-\- ETL / ELT
-
-\- Data Quality
-
-\- Cargas incrementales
-
-\- Data Warehousing
-
-\- Cloud
-
-\- Orquestación de pipelines
-
-\- Automatización
-
-\- Monitoreo y logging
-
-\- Arquitecturas de datos
-
-
-
-El objetivo es construir experiencia práctica mediante proyectos reproducibles y documentados.
-
-
-
-\---
-
-
-
-\*\*Analista Programador titulado de INACAP · Chile\*\*
-
+**Tecnologías:** Python, Pandas, APIs REST, PostgreSQL, Supabase, Power BI y Docker.
