@@ -1,4 +1,4 @@
-# 🌦️ Real-Time Public API Data Pipeline
+# Real-Time Public API Data Pipeline
 
 ## Proyecto 04 — Data Engineering
 
@@ -28,11 +28,11 @@ Supabase / PostgreSQL
        │
        ▼
    Power BI
-```
+
 
 ---
 
-## 🎯 Objetivo
+## Objetivo
 
 Construir un pipeline de datos capaz de:
 
@@ -51,7 +51,7 @@ Construir un pipeline de datos capaz de:
 
 ---
 
-## 🏗️ Arquitectura
+## Arquitectura
 
                   ┌──────────────────────┐
                   │    Open-Meteo API    │
@@ -99,11 +99,11 @@ Construir un pipeline de datos capaz de:
                   │      Power BI        │
                   │      Analytics       │
                   └──────────────────────┘
-```
+
 
 ---
 
-## 🧰 Tecnologías
+## Tecnologías
 
 | Tecnología | Uso |
 |---|---|
@@ -119,7 +119,7 @@ Construir un pipeline de datos capaz de:
 
 ---
 
-## 📂 Estructura del proyecto
+## Estructura del proyecto
 
 
 04-real-time-public-api-pipeline/
@@ -136,11 +136,11 @@ Construir un pipeline de datos capaz de:
 ├── requirements.txt
 ├── run_pipeline.py
 └── README.md
-```
+
 
 ---
 
-# 🔄 Etapas del Pipeline
+# Etapas del Pipeline
 
 ## 1. Extract
 
@@ -148,7 +148,7 @@ El módulo:
 
 
 src/extract.py
-```
+
 
 se encarga de realizar las solicitudes a la API de Open-Meteo.
 
@@ -156,7 +156,7 @@ La API utilizada es:
 
 
 https://api.open-meteo.com/v1/forecast
-```
+
 
 El pipeline utiliza coordenadas geográficas para obtener información meteorológica.
 
@@ -165,13 +165,13 @@ Actualmente se utiliza como ejemplo:
 
 Latitud:  -33.4489
 Longitud: -70.6693
-```
+
 
 correspondientes a Santiago de Chile.
 
 ---
 
-## 🌦️ Datos meteorológicos extraídos
+## Datos meteorológicos extraídos
 
 La solicitud incluye información horaria como:
 
@@ -197,19 +197,19 @@ Además, la API devuelve información general como:
 
 ---
 
-## 🔁 Manejo de errores y reintentos
+## Manejo de errores y reintentos
 
 El módulo de extracción utiliza:
 
-```python
+python
 Retry
-```
+
 
 junto con:
 
-```python
+python
 HTTPAdapter
-```
+
 
 para realizar reintentos automáticos frente a determinados errores HTTP.
 
@@ -221,12 +221,12 @@ Los códigos contemplados son:
 502
 503
 504
-```
+
 
 El pipeline establece un tiempo máximo de espera de:
 
 10 segundos
-```
+
 
 por solicitud.
 
@@ -236,13 +236,13 @@ Esto permite hacer el proceso de extracción más resistente frente a errores te
 
 ---
 
-# 🗄️ 2. Carga de datos RAW
+# 2. Carga de datos RAW
 
 Después de obtener la respuesta de Open-Meteo, el pipeline almacena la información original en la tabla:
 
 
 weather_raw
-```
+
 
 La carga RAW conserva:
 
@@ -251,13 +251,13 @@ latitud
 longitud
 zona_horaria
 raw_data
-```
+
 
 La columna:
 
 
 raw_data
-```
+
 
 contiene la respuesta completa obtenida desde la API.
 
@@ -265,13 +265,13 @@ Esto permite conservar los datos originales antes de aplicar las transformacione
 
 ---
 
-# 🧹 3. Transform
+# 3. Transform
 
 El módulo:
 
 
 src/transform.py
-```
+
 
 se encarga de convertir la respuesta de la API en un DataFrame de Pandas.
 
@@ -279,7 +279,7 @@ Durante esta etapa se extraen las variables meteorológicas y se organizan en co
 
 ---
 
-## 📊 Estructura de los datos transformados
+## Estructura de los datos transformados
 
 El DataFrame generado contiene:
 
@@ -301,17 +301,17 @@ velocidad_viento_10m
 rafaga_viento
 temperatura_80m
 probabilidad_precipitacion
-```
+
 
 ---
 
-## 🔄 Conversión de tipos
+## Conversión de tipos
 
 La columna:
 
 
 hora_observacion
-```
+
 
 se convierte a un tipo de fecha mediante Pandas.
 
@@ -319,7 +319,7 @@ Las variables meteorológicas numéricas también son convertidas a tipos numér
 
 ---
 
-## 🧹 Limpieza de datos
+## Limpieza de datos
 
 Durante la transformación se realizan controles básicos de calidad.
 
@@ -335,13 +335,13 @@ Las observaciones duplicadas se eliminan utilizando como clave:
 latitud
 longitud
 hora_observacion
-```
+
 
 Esto permite evitar múltiples registros para la misma ubicación y hora de observación.
 
 ---
 
-# 🔁 4. Carga incremental
+# 4. Carga incremental
 
 Una de las características principales del proyecto es la validación incremental antes de cargar los datos CLEAN.
 
@@ -349,13 +349,13 @@ El módulo:
 
 
 src/load.py
-```
+
 
 consulta previamente las observaciones existentes en:
 
 
 weather_clean
-```
+
 
 utilizando:
 
@@ -363,7 +363,7 @@ utilizando:
 latitud
 longitud
 hora_observacion
-```
+
 
 como combinación de identificación de la observación.
 
@@ -386,13 +386,13 @@ Conservar solamente registros nuevos
         │
         ▼
 Insertar en weather_clean
-```
+
 
 De esta manera, si el pipeline vuelve a ejecutarse y la API devuelve observaciones que ya fueron almacenadas anteriormente, esas observaciones no se vuelven a insertar.
 
 ---
 
-## 📊 Resultado de la carga incremental
+## Resultado de la carga incremental
 
 Durante la carga se muestran métricas como:
 
@@ -400,19 +400,19 @@ Durante la carga se muestran métricas como:
 Registros recibidos: X
 Registros ya existentes: X
 Registros nuevos: X
-```
+
 
 Si no existen nuevos registros:
 
 
 No hay registros nuevos para cargar.
-```
+
 
 Esto permite observar el comportamiento incremental del pipeline durante cada ejecución.
 
 ---
 
-# 🗃️ Capas de almacenamiento
+# Capas de almacenamiento
 
 El proyecto utiliza dos capas principales.
 
@@ -421,7 +421,7 @@ El proyecto utiliza dos capas principales.
 Tabla:
 
 weather_raw
-```
+
 
 Contiene la respuesta original obtenida desde la API.
 
@@ -433,13 +433,13 @@ Tabla:
 
 
 weather_clean
-```
+
 
 Contiene los datos transformados, tipados, limpiados y validados para su posterior análisis.
 
 ---
 
-# ▶️ Ejecución del Pipeline
+# Ejecución del Pipeline
 
 Antes de ejecutar el proyecto es necesario configurar las variables de entorno utilizadas para conectarse a Supabase.
 
@@ -447,7 +447,7 @@ El proyecto incluye:
 
 
 .env.example
-```
+
 
 como referencia para la configuración.
 
@@ -459,22 +459,22 @@ Las credenciales reales deben mantenerse fuera del repositorio.
 
 Desde la carpeta del proyecto:
 
-```bash
+bash
 python run_pipeline.py
-```
+
 
 El pipeline ejecuta las siguientes etapas:
 
-```
+
 [1/4] Extracción
 [2/4] Carga RAW
 [3/4] Transformación
 [4/4] Carga CLEAN
-```
+
 
 El flujo general es:
 
-```
+
 Open-Meteo
     ↓
 RAW
@@ -484,57 +484,57 @@ Transformación
 Validación incremental
     ↓
 CLEAN
-```
+
 
 ---
 
-# 🐳 Ejecución con Docker
+# Ejecución con Docker
 
 El proyecto incluye:
 
-```
+
 Dockerfile
 docker-compose.yml
-```
+
 
 para permitir una ejecución reproducible.
 
 Construir la imagen:
 
-```bash
+bash
 docker compose build
-```
+
 
 Ejecutar el pipeline:
 
-```bash
+bash
 docker compose up
-```
+
 
 Para reconstruir la imagen desde cero:
 
-```bash
+bash
 docker compose build --no-cache
-```
+
 
 El contenedor utiliza una imagen basada en:
 
-```
+
 python:3.11-slim
-```
+
 
 ---
 
-# 🔐 Variables de entorno
+# Variables de entorno
 
 Las credenciales de Supabase se gestionan mediante variables de entorno.
 
 Ejemplo:
 
-```
+
 SUPABASE_URL=tu_url_de_supabase
 SUPABASE_KEY=tu_clave_de_supabase
-```
+
 
 Estas variables deben configurarse en un archivo `.env` local.
 
@@ -542,21 +542,21 @@ El archivo `.env` no debe subirse al repositorio.
 
 El proyecto incluye:
 
-```
+
 .env.example
-```
+
 
 como plantilla de configuración.
 
 ---
 
-# 📊 Visualización
+# Visualización
 
 Los datos almacenados en:
 
-```
+
 weather_clean
-```
+
 
 pueden utilizarse posteriormente para análisis y visualización mediante Power BI.
 
@@ -575,7 +575,7 @@ El objetivo de esta capa es permitir la construcción de análisis relacionados 
 
 ---
 
-# 🧪 Calidad y validación de datos
+# Calidad y validación de datos
 
 El pipeline aplica diferentes controles antes de almacenar los datos en la capa CLEAN.
 
@@ -592,7 +592,7 @@ La combinación de estas validaciones permite mantener una capa CLEAN preparada 
 
 ---
 
-# 📚 Conceptos de Data Engineering aplicados
+# Conceptos de Data Engineering aplicados
 
 Este proyecto permite demostrar conocimientos prácticos en:
 
@@ -618,7 +618,7 @@ Este proyecto permite demostrar conocimientos prácticos en:
 
 ---
 
-# 🚀 Posibles mejoras futuras
+# Posibles mejoras futuras
 
 Algunas mejoras que podrían incorporarse posteriormente:
 
@@ -637,7 +637,7 @@ Algunas mejoras que podrían incorporarse posteriormente:
 
 ---
 
-# 👨‍💻 Autor
+# Autor
 
 Proyecto desarrollado como parte de mi portfolio de **Data Engineering**.
 

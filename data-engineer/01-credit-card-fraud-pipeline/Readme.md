@@ -1,4 +1,4 @@
-# 💳 Credit Card Fraud Detection Pipeline
+# Credit Card Fraud Detection Pipeline
 
 ## Proyecto 01 — Data Engineering
 
@@ -8,7 +8,7 @@ El proyecto implementa un flujo de procesamiento de datos:
 
 Extract → Transform → Load → Analytics
 
-🎯 Objetivo
+Objetivo
 Construir un pipeline de datos reproducible capaz de procesar información de transacciones bancarias y aplicar validaciones básicas de calidad antes de almacenar los datos para su análisis.
 El pipeline permite practicar conceptos fundamentales de Data Engineering, incluyendo:
 - Extracción de datos desde archivos CSV.
@@ -23,7 +23,8 @@ El pipeline permite practicar conceptos fundamentales de Data Engineering, inclu
 - Creación de vistas analíticas mediante SQL.
 - Ejecución mediante Docker.
 - Pruebas automatizadas con Pytest.
-🏗️ Arquitectura
+
+Arquitectura
                  ┌─────────────────────┐
                  │   credit_card.csv   │
                  └──────────┬──────────┘
@@ -53,7 +54,7 @@ El pipeline permite practicar conceptos fundamentales de Data Engineering, inclu
                  │        SQL          │
                  └─────────────────────┘
 
-🧰 Tecnologías
+Tecnologías
 Tecnología	Uso
 Python 3.11+	Desarrollo del pipeline
 Pandas	Procesamiento y transformación de datos
@@ -63,7 +64,7 @@ Pytest	Pruebas automatizadas
 Docker	Ejecución reproducible
 
 
-📂 Estructura del proyecto
+Estructura del proyecto
 01-credit-card-fraud-pipeline/
 │
 ├── data/
@@ -86,7 +87,7 @@ Docker	Ejecución reproducible
 ├── run_pipeline.py
 └── Readme.md
 
-🔄 Etapas del Pipeline
+Etapas del Pipeline
 1. Extract
 El módulo extract.py se encarga de leer el archivo CSV que contiene las transacciones.
 Durante esta etapa se valida que el dataset exista antes de comenzar el procesamiento.
@@ -118,7 +119,8 @@ Durante el proceso se eliminan:
 - Identificadores de transacción vacíos.
 - Valores inválidos de is_fraud.
 - Montos menores o iguales a cero.
-🧮 Feature Engineering
+
+Feature Engineering
 El pipeline genera variables derivadas para facilitar el análisis posterior.
 rango_monto
 Las transacciones se clasifican según su monto:
@@ -132,7 +134,7 @@ Se genera una clasificación a partir de is_fraud:
 0 → Legítima
 1 → Fraude
 
-🗄️ Load
+Load
 El módulo load.py carga los datos procesados en una base de datos SQLite.
 La tabla principal generada es:
 transacciones_bancarias
@@ -158,7 +160,7 @@ Permite analizar:
 Agrupado por:
 rango_monto
 
-📊 Ejecución del Pipeline
+Ejecución del Pipeline
 Para ejecutar el pipeline localmente:
 python run_pipeline.py
 
@@ -182,7 +184,7 @@ Iniciando pipeline de fraude...
 
 Pipeline de fraude ejecutado exitosamente.
 
-🧪 Pruebas
+Pruebas
 El proyecto utiliza Pytest para validar las principales etapas del pipeline.
 Ejecutar:
 python -m pytest tests -v
@@ -192,7 +194,7 @@ Extract
 Transform
 Load
 
-🐳 Ejecución con Docker
+Ejecución con Docker
 El proyecto incluye Dockerfile y docker-compose.yml para ejecutar el pipeline dentro de un contenedor.
 Construir y ejecutar:
 docker compose up --build
@@ -200,7 +202,7 @@ docker compose up --build
 El contenedor ejecuta:
 run_pipeline.py
 
-📈 Resultados de una ejecución
+Resultados de una ejecución
 En una ejecución reciente del pipeline se procesaron:
 Registros extraídos: 10,000
 Registros procesados: 9,999
@@ -210,7 +212,8 @@ El registro eliminado correspondió a un monto inválido.
 Las vistas generadas permiten analizar la distribución del fraude por:
 - Categoría de comercio.
 - Rango de monto.
-📚 Conceptos de Data Engineering aplicados
+
+Conceptos de Data Engineering aplicados
 Este proyecto permite demostrar conocimientos prácticos en:
 - ETL.
 - Data Quality.
@@ -223,7 +226,8 @@ Este proyecto permite demostrar conocimientos prácticos en:
 - Testing.
 - Docker.
 - Estructuración modular de pipelines.
-🚀 Próximas mejoras
+
+Próximas mejoras
 Posibles mejoras futuras del proyecto:
 - Incorporar logging estructurado.
 - Agregar más validaciones de calidad.
@@ -231,6 +235,7 @@ Posibles mejoras futuras del proyecto:
 - Automatizar la ejecución mediante CI/CD.
 - Incorporar almacenamiento en una base de datos cloud.
 - Añadir una capa de visualización para los resultados analíticos.
-👨‍💻 Autor
+
+Autor
 Proyecto desarrollado como parte de mi portfolio de Data Engineering.
 GitHub: JoseDiaz24-p / Portafolio-Data

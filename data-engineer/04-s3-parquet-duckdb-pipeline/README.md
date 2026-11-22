@@ -1,4 +1,4 @@
-# 🚕 S3 Parquet & DuckDB Data Pipeline
+# S3 Parquet & DuckDB Data Pipeline
 
 ## Proyecto 05 — Data Engineering & Data Analytics
 
@@ -8,7 +8,7 @@ El proyecto utiliza **DuckDB** para consultar directamente el archivo Parquet al
 
 El flujo principal del proyecto es:
 
-```text
+
 Amazon S3
     │
     ▼
@@ -32,7 +32,7 @@ Transform
     ▼
 Analytics
 
-🎯 Objetivo
+Objetivo
 Construir un pipeline orientado al procesamiento y análisis de datos en formato Parquet, utilizando Amazon S3 como almacenamiento de objetos y DuckDB como motor analítico.
 El proyecto permite practicar conceptos de Data Engineering y Data Analytics relacionados con:
 - Lectura de archivos Parquet.
@@ -49,7 +49,8 @@ El proyecto permite practicar conceptos de Data Engineering y Data Analytics rel
 - Análisis mediante SQL.
 - Pruebas automatizadas con Pytest.
 - Ejecución mediante Docker.
-🏗️ Arquitectura
+
+Arquitectura
                     Amazon S3
                          │
                          ▼
@@ -87,7 +88,7 @@ El proyecto permite practicar conceptos de Data Engineering y Data Analytics rel
                         ▼
                      DuckDB
 
-🧰 Tecnologías
+Tecnologías
 Tecnología	Uso
 Python 3.11	Desarrollo del pipeline
 Pandas	Procesamiento y transformación de datos
@@ -100,8 +101,8 @@ Pytest	Pruebas automatizadas
 Docker	Ejecución reproducible
 
 
-📂 Estructura del proyecto
-05-s3-parquet-duckdb-pipeline/
+Estructura del proyecto
+04-s3-parquet-duckdb-pipeline/
 │
 ├── output/
 │   └── .gitkeep
@@ -123,7 +124,7 @@ Docker	Ejecución reproducible
 ├── requirements.txt
 └── run_pipeline.py
 
-☁️ Fuente de datos
+Fuente de datos
 El pipeline utiliza un archivo Parquet almacenado en Amazon S3:
 yellow_tripdata_2026-01.parquet
 
@@ -146,7 +147,8 @@ El archivo contiene información relacionada con viajes de taxi, incluyendo:
 - Impuestos.
 - Importe total.
 - Recargos.
-🔄 Etapas del Pipeline
+
+Etapas del Pipeline
 1. Extract
 El módulo src/extract.py se encarga de establecer la conexión con DuckDB y configurar el acceso al archivo Parquet almacenado en Amazon S3.
 Para permitir la lectura desde S3 se utiliza la extensión:
@@ -183,7 +185,7 @@ Airport_fee
 cbd_congestion_fee
 
 Si alguna columna requerida no existe, el pipeline genera un error indicando las columnas faltantes.
-🔄 Conversión de tipos
+Conversión de tipos
 Las columnas:
 tpep_pickup_datetime
 tpep_dropoff_datetime
@@ -209,14 +211,16 @@ Airport_fee
 cbd_congestion_fee
 
 Los valores que no pueden convertirse correctamente son tratados como valores nulos.
-🧹 Limpieza de datos
+
+Limpieza de datos
 Durante la transformación se realizan las siguientes operaciones:
 - Eliminación de registros duplicados.
 - Eliminación de registros con valores nulos en las columnas requeridas.
 - Conversión de columnas de fecha.
 - Conversión de columnas numéricas.
 - Validación de estructura del dataset.
-🧮 Feature Engineering
+
+Feature Engineering
 El pipeline genera variables derivadas para facilitar el análisis posterior.
 Proveedor
 La columna:
@@ -250,13 +254,15 @@ se transforma en:
 PaymentType_Description
 
 permitiendo trabajar con una descripción del método de pago.
-📊 3. Analytics
+
+3. Analytics
 El módulo:
 src/analytics.py
 
 utiliza DuckDB para ejecutar consultas analíticas directamente sobre el archivo Parquet almacenado en Amazon S3.
 Esto permite realizar análisis sobre los datos sin necesidad de cargar previamente todo el dataset en una base de datos tradicional.
-🚕 Viajes por proveedor
+
+Viajes por proveedor
 La función:
 viajes_por_proveedor()
 
@@ -270,7 +276,7 @@ SELECT
 FROM read_parquet(...)
 GROUP BY VendorID;
 
-📏 Distancia promedio por proveedor
+Distancia promedio por proveedor
 La función:
 distancia_promedio_por_proveedor()
 
@@ -280,7 +286,7 @@ VendorID
 utilizando la columna:
 trip_distance
 
-💳 Ingresos por método de pago
+Ingresos por método de pago
 La función:
 ingreso_metodo_de_pago()
 
@@ -294,7 +300,7 @@ Utiliza las métricas:
 COUNT(*)
 SUM(total_amount)
 
-📈 Resumen general
+Resumen general
 La función:
 resumen_general()
 
@@ -310,7 +316,7 @@ AVG(trip_distance)
 SUM(total_amount)
 AVG(total_amount)
 
-🧪 Pruebas automatizadas
+Pruebas automatizadas
 El proyecto utiliza Pytest para validar las consultas analíticas implementadas en DuckDB.
 Las pruebas se encuentran en:
 tests/test_analytics.py
@@ -327,7 +333,7 @@ python -m pytest tests -v
 La configuración de Pytest se encuentra en:
 pytest.ini
 
-▶️ Ejecución del Pipeline
+Ejecución del Pipeline
 El pipeline principal se encuentra en:
 run_pipeline.py
 
@@ -339,7 +345,8 @@ El flujo principal ejecuta las etapas de:
 [2/2] Transform
 
 Durante la ejecución se muestran mensajes relacionados con la extracción y transformación de los datos.
-🐳 Ejecución con Docker
+
+Ejecución con Docker
 El proyecto incluye un Dockerfile basado en:
 python:3.11-slim
 
@@ -353,7 +360,7 @@ docker build -t s3-parquet-duckdb-pipeline .
 Para ejecutar el contenedor:
 docker run --rm s3-parquet-duckdb-pipeline
 
-📦 Dependencias
+Dependencias
 Las principales dependencias utilizadas por el proyecto son:
 duckdb
 pandas
@@ -363,7 +370,7 @@ pytest
 Estas dependencias se encuentran definidas en:
 requirements.txt
 
-📁 Output
+Output
 El proyecto contiene el directorio:
 output/
 
@@ -376,7 +383,8 @@ src/output.py
 contiene una función para guardar DataFrames como archivos CSV.
 La función crea el directorio output/ cuando es necesario.
 Actualmente esta función no forma parte del flujo principal ejecutado por run_pipeline.py.
-☁️ Arquitectura de almacenamiento
+
+Arquitectura de almacenamiento
 El proyecto utiliza una arquitectura basada en almacenamiento de objetos y procesamiento analítico:
                 Amazon S3
                     │
@@ -396,11 +404,13 @@ El proyecto utiliza una arquitectura basada en almacenamiento de objetos y proce
         Métricas       Transformación
 
 Una característica importante del proyecto es que DuckDB puede consultar directamente archivos Parquet almacenados en S3 mediante read_parquet().
-📊 Formato Parquet
+
+Formato Parquet
 El proyecto utiliza Parquet como formato de almacenamiento.
 Parquet es un formato columnar orientado al procesamiento analítico.
 En este proyecto se utiliza junto con DuckDB para realizar consultas directamente sobre el archivo almacenado en Amazon S3.
-🔎 Consultas sobre datos en S3
+
+Consultas sobre datos en S3
 DuckDB permite consultar directamente el archivo:
 s3://portfolio-data-engineering-jose-2026/yellow_tripdata_2026-01.parquet
 
@@ -409,7 +419,8 @@ SELECT *
 FROM read_parquet('s3://...');
 
 Esto permite trabajar con SQL sobre los datos almacenados en S3 sin necesidad de importar previamente todo el archivo a una base de datos tradicional.
-📚 Conceptos de Data Engineering aplicados
+
+Conceptos de Data Engineering aplicados
 Este proyecto permite demostrar conocimientos prácticos en:
 - Data Engineering.
 - Data Analytics.
@@ -428,7 +439,8 @@ Este proyecto permite demostrar conocimientos prácticos en:
 - Testing.
 - Docker.
 - Python modular.
-🎯 Competencias demostradas
+
+Competencias demostradas
 El proyecto integra diferentes componentes de una arquitectura de datos:
 Cloud Storage
       │
@@ -457,7 +469,8 @@ Transformaciones
 SQL Analytics
 
 El proyecto demuestra el uso de almacenamiento cloud, formato columnar y un motor analítico para consultar y procesar datos.
-⚠️ Limitaciones actuales
+
+Limitaciones actuales
 El proyecto está orientado a aprendizaje y portfolio.
 Actualmente:
 - El pipeline utiliza un archivo Parquet específico.
@@ -469,7 +482,8 @@ Actualmente:
 - No existe un sistema de monitoreo.
 - No existe un Data Warehouse integrado.
 - No existe una etapa de orquestación.
-🚀 Posibles mejoras futuras
+
+Posibles mejoras futuras
 Algunas mejoras que podrían incorporarse posteriormente:
 - Parametrizar la ruta de S3.
 - Separar configuración y parámetros del pipeline.
@@ -486,7 +500,8 @@ Algunas mejoras que podrían incorporarse posteriormente:
 - Incorporar monitoreo.
 - Automatizar mediante CI/CD.
 - Aumentar la cobertura de pruebas.
-🧠 Evolución del proyecto
+
+Evolución del proyecto
 Este proyecto representa una evolución respecto a pipelines basados únicamente en archivos CSV y bases de datos locales.
 El flujo incorpora:
 Archivo Parquet
@@ -504,7 +519,8 @@ Transformaciones
 SQL Analytics
 
 De esta manera se incorporan conceptos relacionados con almacenamiento cloud, formatos columnares y procesamiento analítico.
-📌 Lugar dentro del Portfolio
+
+Lugar dentro del Portfolio
 Este proyecto forma parte del portfolio de Data Engineering y complementa otros proyectos orientados a:
 - Procesamiento de archivos.
 - APIs.
@@ -514,6 +530,7 @@ Este proyecto forma parte del portfolio de Data Engineering y complementa otros 
 - Procesamiento analítico.
 - SQL.
 El objetivo es demostrar progresivamente el uso de diferentes tecnologías y arquitecturas utilizadas en proyectos de datos.
-👨‍💻 Autor
+
+Autor
 Proyecto desarrollado como parte de mi portfolio de Data Engineering.
 JoseDiaz24-p / Portafolio-Data

@@ -1,14 +1,14 @@
-# 🏢 Data Warehouse with BigQuery
+# Data Warehouse with BigQuery
 
 ## Proyecto 06 — Data Engineering
 
 Pipeline de **Data Warehouse** desarrollado en **Python, Pandas y Google BigQuery** para procesar un dataset de ventas minoristas, transformar los datos y construir un modelo dimensional compuesto por tablas de dimensiones y una tabla de hechos.
 
-El proyecto utiliza como fuente el archivo `Online Retail.xlsx` y construye un modelo analítico orientado a consultas SQL y visualización mediante Power BI.
+El proyecto utiliza como fuente el archivo "Online Retail.xlsx" y construye un modelo analítico orientado a consultas SQL y visualización mediante Power BI.
 
 El flujo principal del proyecto es:
 
-```text
+
 Online Retail.xlsx
         │
         ▼
@@ -35,7 +35,7 @@ Online Retail.xlsx
         ▼
     Power BI
 
-🎯 Objetivo
+Objetivo
 Construir un Data Warehouse en Google BigQuery a partir de un dataset de operaciones de venta minorista.
 El pipeline permite practicar conceptos fundamentales de Data Engineering relacionados con:
 - Extracción de datos desde Excel.
@@ -53,7 +53,7 @@ El pipeline permite practicar conceptos fundamentales de Data Engineering relaci
 - Pruebas automatizadas con Pytest.
 - Visualización mediante Power BI.
 - Ejecución mediante Docker.
-🏗️ Arquitectura
+Arquitectura
                     Online Retail.xlsx
                            │
                            ▼
@@ -101,7 +101,7 @@ El pipeline permite practicar conceptos fundamentales de Data Engineering relaci
                            ▼
                         Power BI
 
-🧰 Tecnologías
+Tecnologías
 Tecnología	Uso
 Python 3.11	Desarrollo del pipeline
 Pandas	Extracción, limpieza y transformación
@@ -117,8 +117,8 @@ Docker	Ejecución reproducible
 Power BI	Visualización y análisis
 
 
-📂 Estructura del proyecto
-06-Data-Warehouse-BigQuery/
+Estructura del proyecto
+05-Data-Warehouse-BigQuery/
 │
 ├── data/
 │   └── Online Retail.xlsx
@@ -150,7 +150,7 @@ Power BI	Visualización y análisis
 ├── run_pipeline.py
 └── README.md
 
-📥 1. Extract
+1. Extract
 El módulo src/extract.py se encarga de extraer los datos desde:
 data/Online Retail.xlsx
 
@@ -167,13 +167,14 @@ Ejemplo:
 Extrayendo Datos Desde: data/Online Retail.xlsx
 -> Registros extraídos: 541,909
 
-🧹 2. Data Quality y Transform
+2. Data Quality y Transform
 El módulo:
 src/transform.py
 
 contiene las funciones relacionadas con la validación, limpieza, enriquecimiento y construcción del modelo dimensional.
 La transformación comienza verificando que el dataset contenga las columnas requeridas.
-📋 Columnas requeridas
+
+Columnas requeridas
 InvoiceNo
 StockCode
 Description
@@ -184,7 +185,8 @@ CustomerID
 Country
 
 Si alguna de estas columnas no existe, el proceso genera un error indicando cuáles columnas faltan.
-🔄 Conversión de tipos
+
+Conversión de tipos
 Durante la limpieza se realizan conversiones de tipos.
 InvoiceNo
 Se convierte a tipo string y se eliminan espacios innecesarios.
@@ -207,7 +209,7 @@ También se convierte a tipo numérico mediante:
 pd.to_numeric()
 
 
-🔎 Análisis de calidad de datos
+Análisis de calidad de datos
 El proyecto incluye una función específica para analizar la calidad del dataset:
 analizar_calidad_datos()
 
@@ -226,7 +228,8 @@ Entre los controles realizados se encuentran:
 - Duplicados según tipo de factura.
 - Registros con UnitPrice negativo.
 El objetivo de esta etapa es comprender la estructura y las particularidades del dataset antes de construir las tablas analíticas.
-🔄 Clasificación de transacciones
+
+Clasificación de transacciones
 El pipeline genera una nueva columna:
 InvoiceNo_Tipo
 
@@ -243,7 +246,8 @@ np.where()
 
 
 El resultado permite distinguir posteriormente las ventas normales de las cancelaciones en las consultas analíticas.
-🏗️ 3. Modelo Dimensional
+
+3. Modelo Dimensional
 Después de transformar los datos, el pipeline construye un modelo dimensional.
 El modelo está compuesto por:
 dim_product
@@ -253,7 +257,8 @@ dim_country
 fact_sales
 
 La estructura permite separar las dimensiones descriptivas de los datos transaccionales almacenados en la tabla de hechos.
-📦 Dimensión de productos
+
+Dimensión de productos
 La función:
 crear_dim_product()
 
@@ -269,7 +274,8 @@ product_key
 como identificador de la dimensión.
 El proyecto valida que StockCode sea único dentro de la dimensión.
 La dimensión se utiliza posteriormente para relacionar los productos con fact_sales.
-👤 Dimensión de clientes
+
+Dimensión de clientes
 La función:
 crear_dim_customer()
 
@@ -292,7 +298,7 @@ también sea único.
 La prueba automatizada actual valida:
 4,372 clientes
 
-📅 Dimensión de fechas
+Dimensión de fechas
 La función:
 crear_dim_date()
 
@@ -319,7 +325,7 @@ también sea único.
 La prueba automatizada actual valida:
 305 fechas
 
-🌎 Dimensión de países
+Dimensión de países
 La función:
 crear_dim_country()
 
@@ -332,7 +338,7 @@ El proyecto valida que ambas columnas mantengan valores únicos dentro de la dim
 La prueba automatizada actual valida:
 38 países
 
-💰 4. Fact Table
+4. Fact Table
 La función:
 crear_fact_sales()
 
@@ -350,7 +356,7 @@ Quantity
 UnitPrice
 total_amount
 
-🧮 Total de la venta
+Total de la venta
 El campo:
 total_amount
 
@@ -362,7 +368,8 @@ date_key
 country_key
 
 para relacionar cada registro con sus dimensiones correspondientes.
-🗄️ 5. BigQuery
+
+5. BigQuery
 El módulo:
 src/loader.py
 
@@ -378,7 +385,7 @@ DATASET_ID = online_retail_dw
 Por lo tanto, las tablas se cargan dentro del dataset:
 data-engenieer.online_retail_dw
 
-📊 Tablas del Data Warehouse
+Tablas del Data Warehouse
 El pipeline crea y carga las siguientes tablas:
 data-engenieer.online_retail_dw.dim_product
 
@@ -390,7 +397,7 @@ data-engenieer.online_retail_dw.dim_country
 
 data-engenieer.online_retail_dw.fact_sales
 
-🧱 Esquemas de BigQuery
+Esquemas de BigQuery
 El módulo:
 src/schema.py
 
@@ -403,7 +410,8 @@ DIM_COUNTRY_SCHEMA
 FACT_SALES_SCHEMA
 
 Esto permite especificar los tipos y modos de los campos antes de cargar los DataFrames en BigQuery.
-🔁 Estrategia de carga
+
+Estrategia de carga
 El proyecto utiliza:
 WRITE_TRUNCATE
 
@@ -417,7 +425,7 @@ y el pipeline espera la finalización del job mediante:
 job.result()
 
 
-📈 6. Analytics SQL
+6. Analytics SQL
 El proyecto incluye una carpeta:
 sql/
 
@@ -535,7 +543,7 @@ CASE
     ELSE 'Venta Normal'
 END
 
-📊 7. Power BI
+7. Power BI
 El proyecto incluye el archivo:
 Data-Warehouse-BigQuery.pbix
 
@@ -548,7 +556,8 @@ La intención del modelo es utilizar la información almacenada en BigQuery para
 - Fechas.
 - Cancelaciones.
 El archivo .pbix forma parte del proyecto y complementa la capa analítica SQL.
-🧪 8. Pruebas automatizadas
+
+8. Pruebas automatizadas
 El proyecto utiliza Pytest para validar las principales etapas del pipeline.
 La configuración se encuentra en:
 pytest.ini
@@ -615,7 +624,8 @@ en:
 data-engenieer.online_retail_dw.dim_product
 
 Por este motivo, esta prueba depende del acceso y configuración de Google Cloud BigQuery.
-▶️ 9. Ejecución del Pipeline
+
+9. Ejecución del Pipeline
 El punto de entrada principal es:
 run_pipeline.py
 
@@ -644,7 +654,7 @@ Al finalizar correctamente se muestra:
 PIPELINE COMPLETADO CORRECTAMENTE
 ============================================================
 
-🐳 10. Ejecución con Docker
+10. Ejecución con Docker
 El proyecto incluye:
 Dockerfile
 
@@ -670,7 +680,8 @@ Para ejecutar el contenedor:
 docker run --rm data-warehouse-bigquery
 
 La ejecución hacia BigQuery requiere que el entorno del contenedor tenga configuradas las credenciales necesarias para Google Cloud.
-📦 11. Dependencias
+
+11. Dependencias
 Las dependencias principales del proyecto se encuentran en:
 requirements.txt
 
@@ -682,7 +693,7 @@ google-cloud-bigquery>=3.25
 pandas-gbq>=0.26.1
 pytest>=8.0
 
-📊 12. Dataset
+12. Dataset
 El dataset utilizado por el proyecto es:
 data/Online Retail.xlsx
 
@@ -701,7 +712,8 @@ CustomerID
 Country
 
 El dataset representa información de operaciones de venta minorista y permite construir el modelo dimensional utilizado por el Data Warehouse.
-🔐 13. Consideraciones de configuración
+
+13. Consideraciones de configuración
 El pipeline utiliza Google BigQuery como plataforma de almacenamiento analítico.
 El proyecto define:
 PROJECT_ID = data-engenieer
@@ -709,7 +721,8 @@ DATASET_ID = online_retail_dw
 
 Para ejecutar correctamente la carga hacia BigQuery es necesario disponer de las credenciales y permisos correspondientes en el entorno donde se ejecute el pipeline.
 No se deben incluir credenciales de Google Cloud directamente dentro del repositorio.
-🧠 14. Conceptos de Data Engineering aplicados
+
+14. Conceptos de Data Engineering aplicados
 Este proyecto permite demostrar conocimientos prácticos en:
 - ETL.
 - Data Warehouse.
@@ -731,7 +744,8 @@ Este proyecto permite demostrar conocimientos prácticos en:
 - Docker.
 - Power BI.
 - Análisis de datos.
-🏛️ 15. Modelo dimensional
+
+15. Modelo dimensional
 La arquitectura del Data Warehouse puede representarse de la siguiente manera:
                          dim_product
                               │
@@ -753,7 +767,7 @@ Cliente
 Fecha
 País
 
-🔄 16. Flujo completo del proyecto
+16. Flujo completo del proyecto
 El proceso completo puede resumirse como:
                     Online Retail.xlsx
                            │
@@ -792,7 +806,7 @@ El proceso completo puede resumirse como:
                            ▼
                         Power BI
 
-📈 17. Resultados del proyecto
+17. Resultados del proyecto
 El pipeline permite transformar un dataset transaccional en una estructura orientada al análisis.
 A partir de los datos originales se construyen:
 4 dimensiones
@@ -818,7 +832,8 @@ Las consultas SQL permiten obtener indicadores relacionados con:
 - Clientes con mayor volumen de ventas.
 - Cancelaciones.
 - Comparación entre ventas y cancelaciones.
-🚀 18. Posibles mejoras futuras
+
+18. Posibles mejoras futuras
 Algunas mejoras que podrían incorporarse posteriormente:
 - Separar las credenciales y configuración de Google Cloud mediante variables de entorno.
 - Incorporar una configuración externa para PROJECT_ID y DATASET_ID.
@@ -834,7 +849,8 @@ Algunas mejoras que podrían incorporarse posteriormente:
 - Automatizar la actualización del dashboard de Power BI.
 - Incorporar métricas adicionales al Data Warehouse.
 - Crear tablas agregadas para mejorar determinadas consultas analíticas.
-📚 19. Evolución dentro del Portfolio
+
+19. Evolución dentro del Portfolio
 Este proyecto representa una evolución respecto a los pipelines anteriores del portfolio.
 Mientras proyectos anteriores se enfocan principalmente en:
 Extract
@@ -863,7 +879,7 @@ SQL Analytics
     ▼
 Business Intelligence
 
-👨‍💻 Autor
+Autor
 Proyecto desarrollado como parte de mi portfolio de Data Engineering.
 JoseDiaz24-p / Portafolio-Data
 ```
