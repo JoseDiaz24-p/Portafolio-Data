@@ -9,7 +9,7 @@ on:
 
 defaults:
   run:
-    working-directory: data-engineer/05-s3-parquet-duckdb-pipeline
+    working-directory: data-engineer/04-s3-parquet-duckdb-pipeline
 
 jobs:
   test:
