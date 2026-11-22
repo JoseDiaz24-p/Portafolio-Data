@@ -10,7 +10,7 @@ Los proyectos buscan representar escenarios prácticos mediante el uso de Python
 
 
 
-\## 📂 Proyectos
+\## Proyectos
 
 
 
@@ -132,7 +132,7 @@ Pipeline para extraer datos desde una API pública, transformar la información 
 
 
 
-\## 🧰 Competencias trabajadas
+\## Competencias trabajadas
 
 
 
@@ -166,7 +166,7 @@ Los proyectos de esta sección permiten practicar:
 
 
 
-\## 🚧 Próximos proyectos
+\## Próximos proyectos
 
 
 
