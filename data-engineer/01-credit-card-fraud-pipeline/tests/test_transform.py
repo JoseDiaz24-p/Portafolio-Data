@@ -68,3 +68,46 @@ def test_transform_crea_columnas_derivadas():
         result["transaction_id"] == "tx_002",
         "tipo_transaccion"
     ].iloc[0] == "Fraude"
+
+def test_transform_rechaza_columnas_faltantes():
+    df = pd.DataFrame({
+        "transaction_id": ["tx_001"],
+        "amount": [100],
+        "is_fraud": [0],
+    })
+
+    try:
+        transform_data(df)
+        assert False
+    except ValueError as exc:
+        assert "Faltan columnas requeridas" in str(exc)
+
+
+def test_transform_elimina_is_fraud_invalido():
+    df = pd.DataFrame({
+        "transaction_id": [
+            "tx_001",
+            "tx_002",
+            "tx_003",
+        ],
+        "amount": [
+            100,
+            200,
+            300,
+        ],
+        "is_fraud": [
+            0,
+            1,
+            2,
+        ],
+        "merchant_category": [
+            "Food",
+            "Travel",
+            "Grocery",
+        ],
+    })
+
+    result = transform_data(df)
+
+    assert len(result) == 2
+    assert result["is_fraud"].isin([0, 1]).all()

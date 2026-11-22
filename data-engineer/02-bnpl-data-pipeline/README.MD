@@ -1,153 +1,130 @@
-# 💳 BNPL Analytics Pipeline
+# 💳 BNPL Data Pipeline
 
-## Proyecto 02 — Data Engineering & Data Analytics
+## Proyecto 02 — Data Engineering
 
-Pipeline ETL desarrollado en **Python y Pandas** para procesar información
-relacionada con operaciones **Buy Now Pay Later (BNPL)**, aplicar controles de
-**Data Quality**, generar variables derivadas y almacenar los datos procesados
-en **SQLite** para su posterior análisis mediante SQL.
+Pipeline ETL desarrollado en **Python y Pandas** para procesar información de operaciones **Buy Now, Pay Later (BNPL)**, aplicar controles de **Data Quality**, realizar transformaciones y generar información analítica mediante **SQL y SQLite**.
 
-Este proyecto representa el segundo nivel del portfolio de **Data Engineering**,
-incorporando sobre el pipeline anterior una mayor cantidad de validaciones,
-segmentaciones y métricas analíticas.
-
-El flujo principal del proyecto es:
+El proyecto implementa un flujo de procesamiento de datos:
 
 ```text
-Extract → Data Quality → Transform → Load → Analytics
+Extract → Transform → Load → Analytics
 ```
 
 ---
 
 ## 🎯 Objetivo
 
-Construir un pipeline capaz de:
+Construir un pipeline de datos reproducible capaz de procesar información relacionada con operaciones BNPL, validar la calidad de los datos, aplicar transformaciones y generar información analítica para estudiar el comportamiento de los pagos y el riesgo de incumplimiento.
 
-- Extraer información desde un archivo CSV.
-- Validar la estructura del dataset.
-- Convertir y validar tipos de datos.
-- Detectar registros duplicados.
-- Identificar valores nulos.
-- Validar rangos de edad.
-- Validar ingresos.
-- Validar montos de compra.
-- Validar rangos de `Credit_Score`.
-- Validar estados de pago.
-- Generar variables derivadas.
-- Segmentar clientes por edad.
-- Segmentar clientes por nivel crediticio.
-- Transformar los estados de pago.
-- Almacenar los datos procesados en SQLite.
-- Crear vistas SQL analíticas.
-- Registrar el proceso mediante logging.
-- Ejecutar el pipeline mediante Python o Docker.
+El proyecto permite practicar conceptos fundamentales de **Data Engineering**, incluyendo:
+
+- Extracción de datos desde archivos CSV.
+- Validación de estructura de datos.
+- Conversión y validación de tipos.
+- Data Quality.
+- Detección de registros duplicados.
+- Detección de valores nulos.
+- Validación de edades.
+- Validación de ingresos.
+- Validación de montos de compra.
+- Validación de Credit Score.
+- Validación de estados de pago.
+- Limpieza de datos.
+- Feature Engineering.
+- Carga de datos en SQLite.
+- Creación de vistas analíticas mediante SQL.
+- Generación de métricas de riesgo.
+- Pruebas automatizadas con Pytest.
+- Ejecución mediante Docker.
+- Logging del procesamiento.
 
 ---
 
-# 🏗️ Arquitectura
+## 🏗️ Arquitectura
 
 ```text
-bnpl.csv
-   │
-   ▼
-EXTRACT
-   │
-   ▼
-DATA QUALITY
-   │
-   ├── Columnas requeridas
-   ├── Conversión numérica
-   ├── Duplicados
-   ├── Valores nulos
-   ├── Edad válida
-   ├── Ingresos válidos
-   ├── Purchase Amount válido
-   ├── Credit Score válido
-   ├── Repayment Status válido
-   └── Transaction ID válido
-   │
-   ▼
-TRANSFORM
-   │
-   ├── rango_edad
-   ├── nivel_credito
-   └── estado_pago
-   │
-   ▼
-LOAD
-   │
-   ▼
-SQLite
-   │
-   ├── v_riesgo_por_edad
-   ├── v_riesgo_por_proveedor
-   └── v_riesgo_por_categoria
-   │
-   ▼
-SQL ANALYTICS
+                 ┌─────────────────────┐
+                 │      bnpl.csv       │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │       Extract       │
+                 │       Pandas        │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │      Transform      │
+                 │    Data Quality     │
+                 │ Feature Engineering │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │        Load         │
+                 │       SQLite        │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │      Analytics      │
+                 │        SQL          │
+                 └─────────────────────┘
 ```
 
 ---
 
-# 📂 Estructura del proyecto
+## 🧰 Tecnologías
+
+| Tecnología | Uso |
+|---|---|
+| Python 3.11+ | Desarrollo del pipeline |
+| Pandas | Extracción, limpieza y transformación de datos |
+| SQLite | Almacenamiento de datos |
+| SQL | Consultas y generación de vistas analíticas |
+| Pytest | Pruebas automatizadas |
+| Docker | Ejecución reproducible del pipeline |
+
+---
+
+## 📂 Estructura del proyecto
 
 ```text
-02-pipeline-bnpl/
+02-bnpl-data-pipeline/
 │
 ├── data/
 │   └── bnpl.csv
 │
+├── src/
+│   ├── analytics.py
+│   ├── extract.py
+│   ├── load.py
+│   └── transform.py
+│
+├── tests/
+│   ├── test_extract.py
+│   ├── test_load.py
+│   └── test_transform.py
+│
 ├── Dockerfile
 ├── docker-compose.yml
-├── bnpl_pipeline.py
 ├── requirements.txt
-└── README.MD
-```
-
-Durante la ejecución se generan archivos locales como:
-
-```text
-bnpl_analytics.db
-registro_bnpl.log
-```
-
-Estos archivos son generados por el pipeline y se mantienen fuera del control
-de versiones.
-
----
-
-# 🔄 Pipeline ETL
-
-## 1. Extract
-
-El pipeline carga el dataset:
-
-```text
-data/bnpl.csv
-```
-
-utilizando **Pandas**.
-
-Antes de comenzar el procesamiento se verifica que el archivo exista.
-
-El pipeline registra mediante logging la cantidad de registros extraídos.
-
-En la ejecución utilizada para documentar este proyecto se procesaron:
-
-```text
-50,000 registros
+├── run_pipeline.py
+└── README.md
 ```
 
 ---
 
-# 🧪 2. Data Quality
+## 🔄 Etapas del Pipeline
 
-La etapa de Data Quality permite validar que los datos cumplan las condiciones
-necesarias antes de almacenarlos.
+### 1. Extract
 
-## Columnas requeridas
+El módulo `src/extract.py` se encarga de cargar el dataset BNPL desde un archivo CSV.
 
-El pipeline verifica la existencia de las siguientes columnas:
+Durante esta etapa se verifica que el archivo exista antes de comenzar el procesamiento y se registra la cantidad de registros extraídos.
+
+El dataset contiene información relacionada con:
 
 ```text
 Transaction_ID
@@ -161,14 +138,44 @@ Purchase_Amount
 Repayment_Status
 ```
 
-Si falta alguna columna requerida, el proceso genera un error.
+Ejemplo de ejecución:
+
+```text
+[1/3] Extrayendo datos desde: data/bnpl.csv
+-> Registros extraídos: 50,000
+```
 
 ---
 
-## Conversión de datos numéricos
+# 🧹 2. Transform
 
-Las siguientes columnas son convertidas a valores numéricos antes de realizar
-las validaciones:
+El módulo `src/transform.py` se encarga de validar, limpiar y transformar los datos.
+
+Antes de comenzar la transformación se verifica que todas las columnas requeridas estén presentes.
+
+### Columnas requeridas
+
+```text
+Transaction_ID
+Customer_Age
+Gender
+Annual_Income
+Credit_Score
+Purchase_Category
+BNPL_Provider
+Purchase_Amount
+Repayment_Status
+```
+
+---
+
+## 🔎 Data Quality
+
+El pipeline realiza diferentes controles de calidad sobre los datos.
+
+### Conversión de tipos
+
+Las siguientes columnas son convertidas a tipos numéricos antes de realizar las validaciones:
 
 ```text
 Customer_Age
@@ -177,43 +184,43 @@ Credit_Score
 Purchase_Amount
 ```
 
-Esto permite detectar valores que no puedan ser utilizados correctamente en
-las operaciones posteriores.
+Los valores que no pueden convertirse correctamente son tratados como valores nulos durante el procesamiento.
 
 ---
 
-## Duplicados
+### Registros duplicados
 
-Se verifica la existencia de registros duplicados utilizando:
+Se identifican transacciones duplicadas utilizando:
 
 ```text
 Transaction_ID
 ```
 
-Los registros duplicados son eliminados conservando la primera aparición.
+Posteriormente se conserva únicamente el primer registro de cada transacción.
 
 ---
 
-## Valores nulos
+### Valores nulos
 
-Se verifican valores nulos en el dataset y se eliminan los registros que no
-puedan continuar correctamente hacia las etapas posteriores.
+Se identifican registros que contienen valores nulos en las columnas requeridas.
+
+Los registros con valores nulos son eliminados durante la limpieza.
 
 ---
 
-## Edad
+### Edad
 
-Se valida que:
+Se valida que la edad del cliente se encuentre dentro del rango:
 
 ```text
-18 ≤ Customer_Age ≤ 64
+18 - 64 años
 ```
 
 Los registros fuera de este rango son considerados inválidos.
 
 ---
 
-## Ingresos
+### Ingresos
 
 Se valida que:
 
@@ -225,7 +232,7 @@ Los ingresos menores o iguales a cero son considerados inválidos.
 
 ---
 
-## Monto de compra
+### Monto de compra
 
 Se valida que:
 
@@ -237,27 +244,21 @@ Los montos menores o iguales a cero son considerados inválidos.
 
 ---
 
-## Credit Score
+### Credit Score
 
-El pipeline valida que el puntaje crediticio se encuentre dentro del rango:
+Se valida que el puntaje de crédito se encuentre dentro del rango:
 
 ```text
-300 ≤ Credit_Score ≤ 849
+300 - 849
 ```
 
 Los valores fuera de este rango son considerados inválidos.
 
 ---
 
-## Estado de pago
+### Estado de pago
 
-El campo:
-
-```text
-Repayment_Status
-```
-
-debe contener uno de los siguientes valores:
+El pipeline acepta los siguientes estados:
 
 ```text
 Paid On Time
@@ -265,268 +266,281 @@ Late Payment
 Defaulted
 ```
 
-Los valores diferentes son considerados inválidos.
+Los valores diferentes a estos estados son considerados inválidos.
 
 ---
 
-## Identificador de transacción
+## 🧹 Limpieza de datos
 
-Los identificadores vacíos también son descartados.
+Después de realizar las validaciones, se eliminan los registros que no cumplen con las reglas de calidad.
+
+El proceso contempla:
+
+- Eliminación de duplicados.
+- Eliminación de registros con valores nulos.
+- Eliminación de edades inválidas.
+- Eliminación de ingresos inválidos.
+- Eliminación de montos de compra inválidos.
+- Eliminación de Credit Score inválidos.
+- Eliminación de estados de pago inválidos.
+- Eliminación de identificadores de transacción vacíos.
+
+El pipeline registra la cantidad de registros eliminados y la cantidad final de registros procesados.
 
 ---
 
-# 🧮 3. Feature Engineering
+## 🧮 Feature Engineering
 
-Una vez completadas las validaciones, el pipeline genera variables adicionales
-para facilitar el análisis.
+Durante la transformación se generan nuevas variables para facilitar el análisis posterior.
 
----
+### `rango_edad`
 
-## Rango de edad
-
-La edad de los clientes se transforma en segmentos:
-
-| Rango | Segmento |
-|---|---|
-| 18 – 25 | Joven |
-| 26 – 40 | Adulto Joven |
-| 41 – 60 | Adulto |
-| > 60 | Senior |
-
-La variable generada es:
+Los clientes se clasifican según su edad:
 
 ```text
-rango_edad
+Joven (18-25)
+Adulto Joven (26-40)
+Adulto (41-60)
+Senior (>60)
 ```
 
 ---
 
-## Nivel crediticio
+### `nivel_credito`
 
-El `Credit_Score` se transforma en segmentos analíticos:
-
-| Credit Score | Nivel |
-|---|---|
-| 300 – 578 | Bajo |
-| 579 – 668 | Medio |
-| 669 – 738 | Bueno |
-| 739 – 849 | Excelente |
-
-La variable generada es:
+El `Credit_Score` se transforma en categorías:
 
 ```text
-nivel_credito
+Bajo
+Medio
+Bueno
+Excelente
 ```
 
-Esta clasificación se utiliza exclusivamente para análisis y segmentación del
-dataset.
-
-**No representa una decisión crediticia real ni un modelo de evaluación de
-riesgo financiero.**
+Estas categorías permiten facilitar el análisis del comportamiento de pago según el nivel de crédito.
 
 ---
 
-## Estado de pago
+### `estado_pago`
 
-Los estados originales son transformados para facilitar su interpretación:
-
-| Estado original | Estado transformado |
-|---|---|
-| Paid On Time | Al Día |
-| Late Payment | Pago Tardío |
-| Defaulted | Incumplimiento |
-
-La variable generada es:
+El estado original de pago se normaliza a una representación semántica:
 
 ```text
-estado_pago
+Paid On Time → Al Día
+Late Payment → Pago Tardío
+Defaulted → Incumplimiento
 ```
 
 ---
 
-# 🗄️ 4. Almacenamiento
+# 🗄️ 3. Load
 
-Los datos procesados son almacenados en:
+El módulo `src/load.py` se encarga de cargar los datos procesados en una base de datos SQLite.
 
-```text
-bnpl_analytics.db
-```
-
-utilizando **SQLite**.
-
-La tabla principal es:
+La tabla principal generada es:
 
 ```text
 clientes_credito
 ```
 
-La base de datos se genera automáticamente durante la ejecución del pipeline.
+La tabla se reemplaza en cada ejecución del pipeline para mantener los datos procesados actualizados.
 
-La tabla procesada se reconstruye a partir del dataset de entrada en cada
-ejecución.
-
----
-
-# 📊 Capa analítica SQL
-
-El proyecto genera tres vistas SQL orientadas al análisis del comportamiento
-de las operaciones BNPL.
+Además, se generan vistas SQL orientadas al análisis del riesgo de incumplimiento.
 
 ---
 
-## `v_riesgo_por_edad`
+## 📊 Vistas analíticas
 
-Permite analizar las operaciones según el segmento de edad.
+### `v_riesgo_por_edad`
+
+Permite analizar el comportamiento de las operaciones agrupadas por rango de edad.
 
 Incluye:
 
-- Segmento de edad.
-- Cantidad de operaciones.
-- Cantidad de incumplimientos.
+- Rango de edad.
+- Total de operaciones.
+- Total de incumplimientos.
 - Tasa de incumplimiento.
-- Monto promedio de compra.
-
-La tasa se calcula a partir de:
+- Compra promedio.
 
 ```text
-incumplimientos / total de operaciones × 100
+rango_edad
+total_clientes
+total_incumplimientos
+tasa_incumplimiento_porcentaje
+compra_promedio
+```
+
+> **Nota:** aunque el campo se denomina `total_clientes` en la vista SQL, el valor corresponde al conteo de `Transaction_ID`, por lo que representa el total de operaciones y no clientes únicos.
+
+---
+
+### `v_riesgo_por_proveedor`
+
+Permite analizar el comportamiento de las operaciones según el proveedor BNPL.
+
+Incluye:
+
+- Proveedor BNPL.
+- Total de operaciones.
+- Total de incumplimientos.
+- Tasa de incumplimiento.
+- Monto total de compras.
+
+```text
+proveedor_bnpl
+total_operaciones
+total_incumplimientos
+tasa_incumplimiento_porcentaje
+monto_total_compras
 ```
 
 ---
 
-## `v_riesgo_por_proveedor`
-
-Permite analizar las operaciones según el proveedor BNPL.
-
-Incluye:
-
-- Proveedor.
-- Cantidad de operaciones.
-- Cantidad de incumplimientos.
-- Tasa de incumplimiento.
-- Monto total de compras.
-
----
-
-## `v_riesgo_por_categoria`
+### `v_riesgo_por_categoria`
 
 Permite analizar las operaciones según la categoría de compra.
 
 Incluye:
 
-- Categoría.
-- Cantidad de operaciones.
-- Cantidad de incumplimientos.
+- Categoría de compra.
+- Total de operaciones.
+- Total de incumplimientos.
 - Tasa de incumplimiento.
-- Monto promedio de compra.
+- Compra promedio.
 - Monto total de compras.
 
----
-
-# 📈 Resultado de una ejecución
-
-En la ejecución utilizada para documentar el proyecto se obtuvieron:
-
 ```text
-Registros extraídos:       50,000
-Registros eliminados:           0
-Registros procesados:       50,000
-```
-
-Los controles de calidad implementados no detectaron registros inválidos en
-esta ejecución.
-
-### Controles realizados
-
-```text
-Credit Score fuera de rango:       0
-Edad fuera de rango:               0
-Ingresos inválidos:                0
-Purchase Amount inválido:          0
-Estado de pago inesperado:         0
-Duplicados:                        0
-Valores nulos:                     0
-```
-
-Estos resultados corresponden a una ejecución concreta del dataset utilizado
-en el proyecto.
-
----
-
-# 📊 Análisis por rango de edad
-
-Resultado obtenido:
-
-| Segmento | Operaciones | Incumplimientos | Tasa | Compra promedio |
-|---|---:|---:|---:|---:|
-| Joven | 8,421 | 854 | 10.14% | 557.37 |
-| Senior | 4,290 | 383 | 8.93% | 568.36 |
-| Adulto | 21,143 | 1,801 | 8.52% | 560.77 |
-| Adulto Joven | 16,146 | 1,341 | 8.31% | 568.12 |
-
-Las métricas son descriptivas y corresponden al dataset procesado por el
-pipeline.
-
----
-
-# 🏦 Análisis por proveedor BNPL
-
-Resultado obtenido:
-
-| Proveedor | Operaciones | Incumplimientos | Tasa | Monto total |
-|---|---:|---:|---:|---:|
-| Sezzle | 12,501 | 1,114 | 8.91% | 7,048,220 |
-| Afterpay | 12,536 | 1,114 | 8.89% | 7,082,894 |
-| Affirm | 12,418 | 1,073 | 8.64% | 6,923,641 |
-| Klarna | 12,545 | 1,078 | 8.59% | 7,106,344 |
-
-Estas métricas permiten analizar la distribución de las operaciones y los
-incumplimientos según proveedor.
-
----
-
-# 🛍️ Análisis por categoría
-
-Resultado obtenido:
-
-| Categoría | Operaciones | Incumplimientos | Tasa | Compra promedio | Monto total |
-|---|---:|---:|---:|---:|---:|
-| Electronics | 8,303 | 794 | 9.56% | 1,102.67 | 9,155,487 |
-| Travel | 8,401 | 795 | 9.46% | 1,630.55 | 13,698,230 |
-| Fashion | 8,307 | 729 | 8.78% | 159.88 | 1,328,141 |
-| Beauty | 8,381 | 710 | 8.47% | 158.87 | 1,331,483 |
-| Groceries | 8,240 | 697 | 8.46% | 159.31 | 1,312,731 |
-| Home & Furniture | 8,368 | 654 | 7.82% | 159.54 | 1,335,027 |
-
-Estas métricas corresponden a una ejecución concreta del dataset.
-
----
-
-# 📝 Logging
-
-El pipeline registra información durante las diferentes etapas del proceso.
-
-El logging permite visualizar:
-
-- Inicio de la ejecución.
-- Cantidad de registros extraídos.
-- Resultados de los controles de calidad.
-- Registros eliminados.
-- Cantidad de registros procesados.
-- Creación de la base de datos.
-- Creación de las vistas SQL.
-- Resultados de las consultas analíticas.
-- Errores durante la ejecución.
-
-El archivo generado es:
-
-```text
-registro_bnpl.log
+categoria_compra
+total_operaciones
+total_incumplimientos
+tasa_incumplimiento_porcentaje
+compra_promedio
+monto_total_compras
 ```
 
 ---
 
-# 🐳 Docker
+# 📈 Analytics
+
+El proyecto incluye una etapa de análisis mediante SQL.
+
+Las vistas generadas permiten estudiar el comportamiento de los incumplimientos desde diferentes dimensiones:
+
+```text
+                       clientes_credito
+                              │
+                ┌─────────────┼─────────────┐
+                │             │             │
+                ▼             ▼             ▼
+             Por edad     Por proveedor  Por categoría
+                │             │             │
+                ▼             ▼             ▼
+          Tasa de        Tasa de       Tasa de
+       incumplimiento  incumplimiento incumplimiento
+```
+
+El análisis permite obtener información agregada sobre:
+
+- Volumen de operaciones.
+- Incumplimientos.
+- Tasas de incumplimiento.
+- Montos de compra.
+- Comportamiento por edad.
+- Comportamiento por proveedor.
+- Comportamiento por categoría.
+
+---
+
+# ▶️ Ejecución del Pipeline
+
+Para ejecutar el pipeline localmente:
+
+```bash
+python run_pipeline.py
+```
+
+El pipeline ejecuta las siguientes etapas:
+
+```text
+[1/3] Extract
+[2/3] Transform
+[3/3] Load
+```
+
+Durante la ejecución se muestran métricas de calidad y procesamiento.
+
+Ejemplo:
+
+```text
+Iniciando pipeline BNPL...
+
+[1/3] Extrayendo datos
+-> Registros extraídos: 50,000
+
+[2/3] Validando, limpiando y transformando datos BNPL...
+-> Duplicados detectados: 0
+-> Registros con valores nulos: 0
+-> Edades inválidas: 0
+-> Ingresos inválidos: 0
+-> Montos de compra inválidos: 0
+-> Credit Score inválidos: 0
+-> Estados de pago inválidos: 0
+
+[3/3] Cargando datos en SQLite...
+
+-> Tabla 'clientes_credito' y vistas analíticas creadas correctamente.
+```
+
+Los valores exactos pueden variar dependiendo del contenido del dataset utilizado.
+
+---
+
+# 🧪 Pruebas automatizadas
+
+El proyecto utiliza **Pytest** para validar las principales etapas del pipeline.
+
+Ejecutar las pruebas:
+
+```bash
+python -m pytest tests -v
+```
+
+Las pruebas cubren:
+
+### Extract
+
+- Validación de la carga del archivo CSV.
+
+### Transform
+
+Validación de:
+
+- Edades inválidas.
+- Duplicados.
+- Montos inválidos.
+- Credit Score inválido.
+- Columnas derivadas.
+- Normalización del estado de pago.
+
+### Load
+
+Validación de:
+
+- Creación de la tabla.
+- Creación de las vistas analíticas.
+
+### Resultado actual
+
+```text
+8 passed
+```
+
+La ejecución actual del proyecto cuenta con **8 pruebas automatizadas aprobadas**.
+
+---
+
+# 🐳 Ejecución con Docker
 
 El proyecto incluye:
 
@@ -535,185 +549,107 @@ Dockerfile
 docker-compose.yml
 ```
 
-El `Dockerfile` utiliza Python 3.11 y permite instalar las dependencias
-definidas en `requirements.txt`.
+para permitir una ejecución reproducible del pipeline.
 
-Desde el directorio del proyecto:
+### Construir la imagen
 
-```cmd
-docker compose up --build
+```bash
+docker compose build
 ```
 
----
+### Ejecutar el pipeline
 
-# 🐍 Ejecución local
-
-## Requisitos
-
-- Python 3.11 o compatible.
-- Pip.
-
-### 1. Crear entorno virtual
-
-```cmd
-python -m venv .venv
+```bash
+docker compose up
 ```
 
-### 2. Activar entorno virtual
+También es posible reconstruir la imagen desde cero:
 
-En Windows:
-
-```cmd
-.venv\Scripts\activate
+```bash
+docker compose build --no-cache
 ```
 
-### 3. Instalar dependencias
-
-```cmd
-pip install -r requirements.txt
-```
-
-### 4. Ejecutar el pipeline
-
-```cmd
-python bnpl_pipeline.py
-```
-
-Al finalizar se generará:
+El contenedor utiliza una imagen basada en:
 
 ```text
-bnpl_analytics.db
-registro_bnpl.log
+python:3.11-slim
 ```
 
 ---
 
-# 🧰 Tecnologías
+# 📊 Dataset
 
-- Python 3.11
-- Pandas
-- SQLite
-- SQL
-- Docker
-- Docker Compose
-- Logging
-- Git
-
----
-
-# 📚 Conceptos demostrados
-
-Este proyecto demuestra conocimientos prácticos en:
+El dataset utilizado se encuentra en:
 
 ```text
-ETL
-│
-├── Extract
-├── Transform
-└── Load
-
-Data Engineering
-│
-├── Data Quality
-├── Data Validation
-├── Feature Engineering
-└── Logging
-
-Data Analytics
-│
-├── SQL
-├── Aggregations
-├── Analytical Views
-├── Segmentation
-└── Business Metrics
-
-Data Storage
-│
-└── SQLite
+data/bnpl.csv
 ```
 
----
-
-# ⚠️ Limitaciones
-
-Este proyecto está diseñado como una implementación educativa y de portafolio.
-
-Actualmente:
-
-- El origen de datos es un archivo CSV.
-- El almacenamiento utiliza SQLite.
-- El pipeline se ejecuta manualmente.
-- No existe procesamiento incremental.
-- No existe orquestación externa.
-- Las segmentaciones son reglas definidas dentro del pipeline.
-- Las métricas generadas son descriptivas.
-- No se utiliza Machine Learning para realizar predicciones.
-- La clasificación de `Credit_Score` no representa una decisión crediticia real.
-
----
-
-# 🚀 Próximas mejoras
-
-Como evolución futura del proyecto podrían incorporarse:
-
-- Tests automatizados.
-- Procesamiento incremental.
-- Orquestación mediante Airflow o Prefect.
-- Almacenamiento en PostgreSQL.
-- Uso de Parquet.
-- Mayor cantidad de métricas analíticas.
-- Dashboards para visualización.
-- Validaciones automatizadas más extensas.
-- Data lineage.
-- Monitoreo y observabilidad del pipeline.
-
----
-
-# 🎯 Objetivo dentro del portafolio
-
-Este proyecto corresponde al **segundo nivel del portfolio de Data Engineering**.
-
-La finalidad es demostrar una evolución respecto al pipeline anterior,
-incorporando:
+La versión utilizada para las pruebas de ejecución contiene:
 
 ```text
-ETL
- ↓
-Data Quality
- ↓
-Feature Engineering
- ↓
-Segmentación
- ↓
-SQLite
- ↓
-SQL Analytics
+50,000 registros
 ```
 
-El proyecto muestra cómo un pipeline puede transformar datos operacionales
-en información estructurada para análisis.
+Las principales variables representan información relacionada con:
+
+- Clientes.
+- Operaciones de compra.
+- Proveedores BNPL.
+- Montos.
+- Puntajes de crédito.
+- Estados de pago.
 
 ---
 
-# 💼 Competencias demostradas
+# 🔐 Consideraciones de datos
 
-Este proyecto demuestra experiencia práctica en:
+El proyecto utiliza un dataset destinado a fines de práctica y desarrollo del portfolio.
 
-- Construcción de pipelines ETL con Python.
-- Procesamiento de datos con Pandas.
-- Validación y limpieza de datasets.
-- Implementación de controles de Data Quality.
-- Conversión y validación de tipos de datos.
-- Validación de rangos y reglas de negocio.
+No se utilizan credenciales, claves API ni información personal real para ejecutar el pipeline.
+
+---
+
+# 📚 Conceptos de Data Engineering aplicados
+
+Este proyecto permite demostrar conocimientos prácticos en:
+
+- ETL.
+- Data Quality.
+- Data Cleaning.
+- Data Validation.
 - Feature Engineering.
-- Segmentación de datos.
-- Transformación de variables categóricas.
-- Persistencia de datos utilizando SQLite.
-- Creación de tablas y vistas SQL.
-- Uso de funciones de agregación.
-- Generación de métricas descriptivas.
-- Análisis por edad, proveedor y categoría.
-- Logging de procesos ETL.
-- Manejo de errores.
-- Ejecución mediante Docker.
-- Organización de un proyecto orientado a Data Engineering y Data Analytics.
+- Procesamiento de datos con Pandas.
+- SQL.
+- SQLite.
+- Data Analytics.
+- Testing.
+- Docker.
+- Arquitectura modular de pipelines.
+- Logging.
+- Generación de métricas de calidad.
+
+---
+
+# 🚀 Posibles mejoras futuras
+
+Algunas mejoras que podrían incorporarse posteriormente:
+
+- Incorporar un sistema de logging más estructurado.
+- Separar configuración y parámetros del pipeline.
+- Incorporar validaciones adicionales de calidad.
+- Agregar más pruebas automatizadas.
+- Incorporar un sistema de almacenamiento cloud.
+- Implementar cargas incrementales.
+- Incorporar un Data Warehouse.
+- Crear un dashboard para visualizar las métricas generadas.
+- Automatizar la ejecución mediante CI/CD.
+- Incorporar orquestación del pipeline.
+
+---
+
+# 👨‍💻 Autor
+
+Proyecto desarrollado como parte de mi portfolio de **Data Engineering**.
+
+**JoseDiaz24-p / Portafolio-Data**

@@ -1,6 +1,4 @@
 services:
   fraud-pipeline:
     build: .
-    container_name: contenedor_pipeline_fraude
-    volumes:
-      - ./:/app
+    container_name: credit-card-fraud-pipeline

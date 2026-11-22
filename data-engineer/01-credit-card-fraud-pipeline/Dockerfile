@@ -11,8 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
 COPY tests ./tests
+COPY data ./data
 COPY run_pipeline.py .
-
-RUN mkdir -p /app/data
 
 CMD ["python", "run_pipeline.py"]

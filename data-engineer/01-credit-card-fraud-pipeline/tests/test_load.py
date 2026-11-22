@@ -7,9 +7,18 @@ from src.load import load_data
 
 def test_load_crea_tabla_y_vistas(tmp_path):
     df = pd.DataFrame({
-        "transaction_id": ["tx_001", "tx_002"],
-        "amount": [100, 500],
-        "is_fraud": [0, 1],
+        "transaction_id": [
+            "tx_001",
+            "tx_002"
+        ],
+        "amount": [
+            100,
+            500
+        ],
+        "is_fraud": [
+            0,
+            1
+        ],
         "merchant_category": [
             "Food",
             "Travel"
@@ -42,8 +51,25 @@ def test_load_crea_tabla_y_vistas(tmp_path):
     ).fetchall()
 
     row_count = conn.execute(
-        "SELECT COUNT(*) FROM transacciones_bancarias"
+        """
+        SELECT COUNT(*)
+        FROM transacciones_bancarias
+        """
     ).fetchone()[0]
+
+    categoria = conn.execute(
+        """
+        SELECT *
+        FROM v_resumen_categoria
+        """
+    ).fetchall()
+
+    riesgo = conn.execute(
+        """
+        SELECT *
+        FROM v_resumen_riesgo
+        """
+    ).fetchall()
 
     conn.close()
 
@@ -65,3 +91,6 @@ def test_load_crea_tabla_y_vistas(tmp_path):
     ) in objects
 
     assert row_count == 2
+
+    assert len(categoria) == 2
+    assert len(riesgo) == 2
