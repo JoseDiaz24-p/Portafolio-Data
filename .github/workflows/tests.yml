@@ -1,6 +1,9 @@
 name: Data Engineering - Automated Tests
 
-# Eventos que activan las pruebas.
+# ==========================================
+# EVENTOS QUE ACTIVAN LAS PRUEBAS
+# ==========================================
+
 on:
   push:
     branches: ["main"]
@@ -10,9 +13,18 @@ on:
 
   workflow_dispatch:
 
-# Permisos mínimos necesarios.
+
+# ==========================================
+# PERMISOS MÍNIMOS
+# ==========================================
+
 permissions:
   contents: read
+
+
+# ==========================================
+# PRUEBAS AUTOMATIZADAS
+# ==========================================
 
 jobs:
 
@@ -22,26 +34,27 @@ jobs:
 
     strategy:
 
-      # Permite continuar con las demás pruebas
-      # aunque falle uno de los proyectos.
+      # Continuar con las demás pruebas
+      # aunque falle alguno de los proyectos.
       fail-fast: false
 
       matrix:
 
-        # Sistemas operativos que serán evaluados.
+        # Sistemas operativos evaluados.
         os:
           - ubuntu-latest
           - windows-latest
 
-        # Proyectos disponibles para ejecutar pruebas.
+        # Proyectos que serán evaluados.
         project:
           - 01-nyc-taxi-data-pipeline
+          - 03-credit-card-fraud-pipeline
 
     runs-on: ${{ matrix.os }}
 
     timeout-minutes: 10
 
-    # Todas las pruebas utilizarán almacenamiento local.
+    # Utilizar almacenamiento local.
     env:
       LOAD_MODE: local
 
