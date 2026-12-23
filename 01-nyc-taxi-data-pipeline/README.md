@@ -298,6 +298,52 @@ Resultado observado:
 ```text
 10 passed in 1.15s
 ```
+## Ejecución mediante Docker
+
+El proyecto permite ejecutar el pipeline dentro de un
+contenedor Docker, sin instalar manualmente Python,
+Pandas o DuckDB en el equipo anfitrión.
+
+### Construir la imagen
+
+```bash
+docker build -t nyc-taxi-pipeline:1.0 .
+```
+
+### Ejecutar el pipeline (Windows CMD)
+
+```cmd
+if not exist output mkdir output
+docker run --rm --mount "type=bind,source=%cd%\output,target=/app/output" nyc-taxi-pipeline:1.0
+```
+
+El contenedor utiliza almacenamiento local por defecto.
+
+El archivo Parquet procesado queda disponible en el
+directorio output/ del equipo anfitrión.
+
+### Ejecutar pruebas dentro del contenedor
+
+```bash
+docker run --rm nyc-taxi-pipeline:1.0 python -m pytest -v
+```
+
+Resultado obtenido:
+
+10 passed in 1.03s
+
+### Rendimiento observado dentro de Docker
+
+| Etapa | Tiempo |
+|-------|-------:|
+| Extracción | 30,02 s |
+| Transformación | 9,15 s |
+| Carga | 3,34 s |
+| Análisis | 0,61 s |
+| Tiempo total | 43,15 s |
+
+Registros procesados: 3.724.888.
+
 
 ## Integración continua
 
