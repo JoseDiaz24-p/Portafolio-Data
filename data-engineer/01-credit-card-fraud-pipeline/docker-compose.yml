@@ -1,4 +1,0 @@
-services:
-  fraud-pipeline:
-    build: .
-    container_name: credit-card-fraud-pipeline

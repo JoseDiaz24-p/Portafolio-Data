@@ -1,4 +1,0 @@
-duckdb
-pandas
-boto3
-pytest
