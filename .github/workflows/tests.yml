@@ -1,5 +1,6 @@
-name: Tests
+name: Data Engineering - Automated Tests
 
+# Eventos que activan las pruebas.
 on:
   push:
     branches: ["main"]
@@ -7,27 +8,65 @@ on:
   pull_request:
     branches: ["main"]
 
-defaults:
-  run:
-    working-directory: data-engineer/04-s3-parquet-duckdb-pipeline
+  workflow_dispatch:
+
+# Permisos mínimos necesarios.
+permissions:
+  contents: read
 
 jobs:
+
   test:
-    runs-on: ubuntu-latest
+
+    name: ${{ matrix.project }} - ${{ matrix.os }}
+
+    strategy:
+
+      # Permite continuar con las demás pruebas
+      # aunque falle uno de los proyectos.
+      fail-fast: false
+
+      matrix:
+
+        # Sistemas operativos que serán evaluados.
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+        # Proyectos disponibles para ejecutar pruebas.
+        project:
+          - 01-nyc-taxi-data-pipeline
+
+    runs-on: ${{ matrix.os }}
+
+    timeout-minutes: 10
+
+    # Todas las pruebas utilizarán almacenamiento local.
+    env:
+      LOAD_MODE: local
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
+      # 1. Descargar el repositorio.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # 2. Configurar Python.
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: ${{ matrix.project }}/requirements.txt
 
+      # 3. Instalar dependencias de cada proyecto.
       - name: Install dependencies
+        working-directory: ${{ matrix.project }}
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
 
+      # 4. Ejecutar pruebas automatizadas.
       - name: Run tests
-        run: pytest
+        working-directory: ${{ matrix.project }}
+        run: python -m pytest -v
