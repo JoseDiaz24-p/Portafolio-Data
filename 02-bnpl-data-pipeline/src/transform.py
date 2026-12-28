@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-# Columnas requeridas del dataset
+# Columnas requeridas del dataset original
 COLUMNAS_REQUERIDAS = [
     "Transaction_ID",
     "Customer_Age",
@@ -31,6 +31,27 @@ def validar_datos(df: pd.DataFrame) -> None:
         raise ValueError(f"Columnas faltantes: {columnas_faltantes}")
 
     print("Validación del esquema exitosa.")
+
+
+def renombrar_columnas(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Traduce los nombres de las columnas originales del DataFrame a español.
+    """
+    traduccion_columnas = {
+        "Transaction_ID": "id_transaccion",
+        "Customer_Age": "edad_cliente",
+        "Gender": "genero",
+        "Annual_Income": "ingreso_anual",
+        "Credit_Score": "puntaje_crediticio",
+        "Purchase_Category": "categoria_compra",
+        "BNPL_Provider": "proveedor_bnpl",
+        "Purchase_Amount": "monto_compra",
+        "Repayment_Status": "estado_pago_original"
+    }
+
+    df = df.rename(columns=traduccion_columnas)
+    print("Columnas renombradas a español correctamente.")
+    return df
 
 
 def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
@@ -82,9 +103,6 @@ def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
     df["Transaction_ID"] = df["Transaction_ID"].fillna("SIN_ID")
 
     # 5. Auditoría de reglas de negocio antes de filtrar
-    # Criterios documentados:
-    # - Customer_Age [18, 100]: mayoría de edad legal para productos crediticios BNPL y límite biológico razonable.
-    # - Purchase_Amount > 0: toda transacción de compra válida debe representar un monto positivo.
     edades_invalidas = ((df["Customer_Age"] < 18) | (df["Customer_Age"] > 100)).sum()
     compras_invalidas = (df["Purchase_Amount"] <= 0).sum()
     estados_invalidos = (~df["Repayment_Status"].isin(VALID_REPAYMENT_STATUS)).sum()
@@ -144,7 +162,10 @@ def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
         }
     )
 
-    # 8. Resumen final de auditoría
+    # 8. Renombrar columnas al español para el DataFrame de salida
+    df = renombrar_columnas(df)
+
+    # 9. Resumen final de auditoría
     registros_finales = len(df)
     registros_eliminados = registros_iniciales - registros_finales
     columnas_finales = list(df.columns)

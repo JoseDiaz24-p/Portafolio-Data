@@ -254,27 +254,74 @@ def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
+def renombrar_columnas(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Traduce los nombres de las columnas del DataFrame final a español.
+    """
+    traduccion_columnas = {
+        # Columnas originales
+        "VendorID": "id_proveedor",
+        "tpep_pickup_datetime": "fecha_hora_inicio",
+        "tpep_dropoff_datetime": "fecha_hora_termino",
+        "passenger_count": "cantidad_pasajeros",
+        "trip_distance": "distancia_viaje",
+        "RatecodeID": "id_tarifa",
+        "store_and_fwd_flag": "indicador_almacenado_enviado",
+        "PULocationID": "id_ubicacion_origen",
+        "DOLocationID": "id_ubicacion_destino",
+        "payment_type": "tipo_pago",
+        "fare_amount": "monto_tarifa",
+        "extra": "cargo_extra",
+        "mta_tax": "impuesto_mta",
+        "tip_amount": "monto_propina",
+        "tolls_amount": "monto_peajes",
+        "improvement_surcharge": "recargo_mejora",
+        "total_amount": "monto_total",
+        "congestion_surcharge": "recargo_congestion",
+        "Airport_fee": "tarifa_aeropuerto",
+        "cbd_congestion_fee": "tarifa_congestion_cbd",
+        
+        # Columnas creadas en enriquecer_datos
+        "trip_duration_minutes": "duracion_viaje_minutos",
+        "pickup_date": "fecha_inicio",
+        "pickup_hour": "hora_inicio",
+        "pickup_day_of_week": "dia_semana_inicio",
+        "is_zero_duration": "es_duracion_cero",
+        "is_zero_distance": "es_distancia_cero",
+        "has_negative_amount": "tiene_monto_negativo",
+        "is_passenger_unknown": "es_pasajero_desconocido",
+        "is_zero_passengers": "es_cero_pasajeros",
+        "valid_duration_distance": "duracion_distancia_valida"
+    }
+
+    df = df.rename(columns=traduccion_columnas)
+    print("Columnas renombradas a español correctamente.")
+    return df
+
+
 def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
     """
     Coordina todas las etapas de transformación.
     """
 
-    print("\n[1/4] Validando datos...")
+    print("\n[1/5] Validando datos...")
     validar_datos(df)
 
-    print("\n[2/4] Diagnosticando calidad...")
+    print("\n[2/5] Diagnosticando calidad...")
     diagnosticar_datos(df)
 
-    print("\n[3/4] Limpiando datos...")
+    print("\n[3/5] Limpiando datos...")
     df = limpiar_datos(df)
 
-    print("\n[4/4] Enriqueciendo datos...")
+    print("\n[4/5] Enriqueciendo datos...")
     df = enriquecer_datos(df)
 
+    print("\n[5/5] Renombrando columnas a español...")
+    df = renombrar_columnas(df)
+
     print("\n========== TRANSFORMACIÓN FINALIZADA ==========")
-
-    print(f"Registros finales: {len(df):,}")
-
+    print(f"Registros finales: {len(df)}")
     print(f"Columnas finales: {len(df.columns)}")
 
     return df
+

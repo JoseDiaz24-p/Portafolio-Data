@@ -19,33 +19,33 @@ def kpis_generales(conexion, ruta: str) -> pd.DataFrame:
             COUNT(*) AS total_registros,
 
             ROUND(
-                SUM(total_amount), 2
+                SUM(monto_total), 2
             ) AS monto_total_registrado_usd,
 
             ROUND(
-                AVG(total_amount), 2
+                AVG(monto_total), 2
             ) AS monto_promedio_usd,
 
             ROUND(
-                SUM(trip_distance) FILTER (
-                    WHERE valid_duration_distance
+                SUM(distancia_viaje) FILTER (
+                    WHERE duracion_distancia_valida
                 ), 2
             ) AS distancia_total_millas,
 
             ROUND(
-                AVG(trip_distance) FILTER (
-                    WHERE valid_duration_distance
+                AVG(distancia_viaje) FILTER (
+                    WHERE duracion_distancia_valida
                 ), 2
             ) AS distancia_promedio_millas,
 
             ROUND(
-                AVG(trip_duration_minutes) FILTER (
-                    WHERE valid_duration_distance
+                AVG(duracion_viaje_minutos) FILTER (
+                    WHERE duracion_distancia_valida
                 ), 2
             ) AS duracion_promedio_minutos,
 
             COUNT(*) FILTER (
-                WHERE valid_duration_distance
+                WHERE duracion_distancia_valida
             ) AS registros_aptos_duracion_distancia
 
         FROM read_parquet(?)
@@ -68,21 +68,21 @@ def viajes_por_proveedor(
 
     consulta = """
         SELECT
-            VendorID AS proveedor,
+            id_proveedor AS proveedor,
 
             COUNT(*) AS cantidad_registros,
 
             ROUND(
-                SUM(total_amount), 2
+                SUM(monto_total), 2
             ) AS monto_total_usd,
 
             ROUND(
-                AVG(total_amount), 2
+                AVG(monto_total), 2
             ) AS monto_promedio_usd
 
         FROM read_parquet(?)
 
-        GROUP BY VendorID
+        GROUP BY id_proveedor
 
         ORDER BY cantidad_registros DESC
     """
@@ -104,9 +104,9 @@ def analisis_metodos_pago(
 
     consulta = """
         SELECT
-            payment_type AS codigo_pago,
+            tipo_pago AS codigo_pago,
 
-            CASE payment_type
+            CASE tipo_pago
 
                 WHEN 0 THEN 'Flex Fare'
 
@@ -129,12 +129,12 @@ def analisis_metodos_pago(
             COUNT(*) AS cantidad_registros,
 
             ROUND(
-                SUM(total_amount), 2
+                SUM(monto_total), 2
             ) AS monto_total_usd
 
         FROM read_parquet(?)
 
-        GROUP BY payment_type
+        GROUP BY tipo_pago
 
         ORDER BY cantidad_registros DESC
     """
@@ -156,25 +156,25 @@ def viajes_por_hora(
 
     consulta = """
         SELECT
-            pickup_hour AS hora,
+            hora_inicio AS hora,
 
             COUNT(*) AS cantidad_registros,
 
             ROUND(
-                AVG(trip_duration_minutes) FILTER (
-                    WHERE valid_duration_distance
+                AVG(duracion_viaje_minutos) FILTER (
+                    WHERE duracion_distancia_valida
                 ), 2
             ) AS duracion_promedio_minutos,
 
             ROUND(
-                SUM(total_amount), 2
+                SUM(monto_total), 2
             ) AS monto_total_usd
 
         FROM read_parquet(?)
 
-        GROUP BY pickup_hour
+        GROUP BY hora_inicio
 
-        ORDER BY pickup_hour
+        ORDER BY hora_inicio
     """
 
     return conexion.execute(
@@ -194,25 +194,25 @@ def viajes_por_dia(
 
     consulta = """
         SELECT
-            CAST(pickup_date AS DATE) AS fecha,
+            CAST(fecha_inicio AS DATE) AS fecha,
 
             COUNT(*) AS cantidad_registros,
 
             ROUND(
-                SUM(total_amount), 2
+                SUM(monto_total), 2
             ) AS monto_total_usd,
 
             ROUND(
-                AVG(trip_distance) FILTER (
-                    WHERE valid_duration_distance
+                AVG(distancia_viaje) FILTER (
+                    WHERE duracion_distancia_valida
                 ), 2
             ) AS distancia_promedio_millas
 
         FROM read_parquet(?)
 
-        GROUP BY pickup_date
+        GROUP BY fecha_inicio
 
-        ORDER BY pickup_date
+        ORDER BY fecha_inicio
     """
 
     return conexion.execute(
@@ -235,27 +235,27 @@ def analizar_calidad(
             COUNT(*) AS registros_totales,
 
             COUNT(*) FILTER (
-                WHERE is_zero_duration
+                WHERE es_duracion_cero
             ) AS duracion_cero,
 
             COUNT(*) FILTER (
-                WHERE is_zero_distance
+                WHERE es_distancia_cero
             ) AS distancia_cero,
 
             COUNT(*) FILTER (
-                WHERE has_negative_amount
+                WHERE tiene_monto_negativo
             ) AS montos_negativos,
 
             COUNT(*) FILTER (
-                WHERE is_passenger_unknown
+                WHERE es_pasajero_desconocido
             ) AS pasajeros_desconocidos,
 
             COUNT(*) FILTER (
-                WHERE is_zero_passengers
+                WHERE es_cero_pasajeros
             ) AS pasajeros_cero,
 
             COUNT(*) FILTER (
-                WHERE NOT valid_duration_distance
+                WHERE NOT duracion_distancia_valida
             ) AS registros_no_aptos_duracion_distancia
 
         FROM read_parquet(?)
@@ -326,5 +326,3 @@ def analizar_datos(ruta: str):
 
         # Cerrar la conexión.
         conexion.close()
-
-

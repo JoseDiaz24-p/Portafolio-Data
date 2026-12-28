@@ -80,7 +80,7 @@ def test_05_ids_repetidos_con_informacion_diferente(df_base_sintetico):
     resultado = transformar_datos(df_prueba)
 
     assert len(resultado) == len(df_base_sintetico) + 1
-    assert (resultado["Transaction_ID"] == "TX001").sum() == 2
+    assert (resultado["id_transaccion"] == "TX001").sum() == 2
 
 
 def test_06_genero_nulo(df_base_sintetico):
@@ -89,7 +89,7 @@ def test_06_genero_nulo(df_base_sintetico):
     resultado = transformar_datos(df_base_sintetico)
 
     assert len(resultado) == 3
-    assert pd.isna(resultado.loc[0, "Gender"])
+    assert pd.isna(resultado.loc[0, "genero"])
 
 
 def test_07_ingreso_anual_igual_a_cero(df_base_sintetico):
@@ -98,7 +98,7 @@ def test_07_ingreso_anual_igual_a_cero(df_base_sintetico):
     resultado = transformar_datos(df_base_sintetico)
 
     assert len(resultado) == 3
-    assert resultado.loc[1, "Annual_Income"] == 0.0
+    assert resultado.loc[1, "ingreso_anual"] == 0.0
 
 
 def test_08_identificador_desconocido(df_base_sintetico):
@@ -109,9 +109,9 @@ def test_08_identificador_desconocido(df_base_sintetico):
     resultado = transformar_datos(df_base_sintetico)
 
     assert len(resultado) == 3
-    assert resultado.loc[0, "Transaction_ID"] == "SIN_ID"
-    assert resultado.loc[1, "Transaction_ID"] == "SIN_ID"
-    assert resultado.loc[2, "Transaction_ID"] == "TX003"
+    assert resultado.loc[0, "id_transaccion"] == "SIN_ID"
+    assert resultado.loc[1, "id_transaccion"] == "SIN_ID"
+    assert resultado.loc[2, "id_transaccion"] == "TX003"
 
 
 def test_09_valores_infinitos(df_base_sintetico):
@@ -122,8 +122,8 @@ def test_09_valores_infinitos(df_base_sintetico):
     resultado = transformar_datos(df_base_sintetico)
 
     assert len(resultado) == 2
-    assert pd.isna(resultado.loc[0, "Annual_Income"])
-    assert "TX002" not in resultado["Transaction_ID"].values
+    assert pd.isna(resultado.loc[0, "ingreso_anual"])
+    assert "TX002" not in resultado["id_transaccion"].values
 
 
 def test_10_estados_de_pago(df_base_sintetico):
@@ -136,14 +136,26 @@ def test_10_estados_de_pago(df_base_sintetico):
     resultado = transformar_datos(df_prueba)
 
     assert len(resultado) == 3
-    assert set(resultado["Repayment_Status"].unique()) == set(VALID_REPAYMENT_STATUS)
+    assert set(resultado["estado_pago_original"].unique()) == set(VALID_REPAYMENT_STATUS)
     assert set(resultado["estado_pago"].unique()) == {"Al Día", "Pago Tardío", "Incumplimiento"}
 
 
 def test_11_seleccion_columnas(df_base_sintetico):
-    """TEST-11: Selección de columnas -> Estructura final correcta."""
+    """TEST-11: Selección de columnas -> Estructura final correcta en español."""
     resultado = transformar_datos(df_base_sintetico)
-    columnas_esperadas = COLUMNAS_REQUERIDAS + ["rango_edad", "estado_pago"]
+    columnas_esperadas = [
+        "id_transaccion",
+        "edad_cliente",
+        "genero",
+        "ingreso_anual",
+        "puntaje_crediticio",
+        "categoria_compra",
+        "proveedor_bnpl",
+        "monto_compra",
+        "estado_pago_original",
+        "rango_edad",
+        "estado_pago",
+    ]
 
     assert list(resultado.columns) == columnas_esperadas
     assert "Browser" not in resultado.columns

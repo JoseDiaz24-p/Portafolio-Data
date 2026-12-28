@@ -7,16 +7,17 @@ from src.load import (
     determinar_destino
 )
 
+
 def kpis_generales(conexion, ruta: str) -> pd.DataFrame:
     """
-    01  KPIs generales: Total de operaciones,
+    01 KPIs generales: Total de operaciones,
     monto total y promedio
     """
     consulta = """
         SELECT
             COUNT(*) AS total_operaciones,
-            ROUND(SUM(Purchase_Amount), 2) AS monto_total,
-            ROUND(AVG(Purchase_Amount), 2) AS monto_promedio
+            ROUND(SUM(monto_compra), 2) AS monto_total,
+            ROUND(AVG(monto_compra), 2) AS monto_promedio
         FROM read_parquet(?)
     """
     return conexion.execute(consulta, [ruta]).df()
@@ -24,7 +25,7 @@ def kpis_generales(conexion, ruta: str) -> pd.DataFrame:
 
 def estados(conexion, ruta: str) -> pd.DataFrame:
     """
-    02  Estados de pago: Cantidad y porcentaje por estado
+    02 Estados de pago: Cantidad y porcentaje por estado
     """
     consulta = """
         SELECT 
@@ -40,17 +41,17 @@ def estados(conexion, ruta: str) -> pd.DataFrame:
 
 def proveedores(conexion, ruta: str) -> pd.DataFrame:
     """
-    03  Proveedores: Cantidad de operaciones
+    03 Proveedores: Cantidad de operaciones
     y montos registrados
     """
     consulta = """
         SELECT 
-            BNPL_Provider AS proveedor,
+            proveedor_bnpl AS proveedor,
             COUNT(*) AS cantidad_operaciones,
-            ROUND(SUM(Purchase_Amount), 2) AS monto_total,
-            ROUND(AVG(Purchase_Amount), 2) AS monto_promedio
+            ROUND(SUM(monto_compra), 2) AS monto_total,
+            ROUND(AVG(monto_compra), 2) AS monto_promedio
         FROM read_parquet(?)
-        GROUP BY BNPL_Provider
+        GROUP BY proveedor_bnpl
         ORDER BY cantidad_operaciones DESC
     """
     return conexion.execute(consulta, [ruta]).df()
@@ -58,17 +59,17 @@ def proveedores(conexion, ruta: str) -> pd.DataFrame:
 
 def categoria_compra(conexion, ruta: str) -> pd.DataFrame:
     """
-    04  Categorías de compra:
-        Cantidad de operaciones y monto promedio
+    04 Categorías de compra:
+       Cantidad de operaciones y monto promedio
     """
     consulta = """
         SELECT 
-            Purchase_Category AS categoria,
+            categoria_compra AS categoria,
             COUNT(*) AS cantidad_operaciones,
-            ROUND(SUM(Purchase_Amount), 2) AS monto_total,
-            ROUND(AVG(Purchase_Amount), 2) AS monto_promedio
+            ROUND(SUM(monto_compra), 2) AS monto_total,
+            ROUND(AVG(monto_compra), 2) AS monto_promedio
         FROM read_parquet(?)
-        GROUP BY Purchase_Category
+        GROUP BY categoria_compra
         ORDER BY cantidad_operaciones DESC
     """
     return conexion.execute(consulta, [ruta]).df()
@@ -76,14 +77,14 @@ def categoria_compra(conexion, ruta: str) -> pd.DataFrame:
 
 def estadisticas_montos(conexion, ruta: str) -> pd.DataFrame:
     """
-    05  Estadísticas de montos: Mínimo, máximo, promedio y mediana
+    05 Estadísticas de montos: Mínimo, máximo, promedio y mediana
     """
     consulta = """
         SELECT 
-            ROUND(MIN(Purchase_Amount), 2) AS monto_minimo,
-            ROUND(MAX(Purchase_Amount), 2) AS monto_maximo,
-            ROUND(AVG(Purchase_Amount), 2) AS monto_promedio,
-            ROUND(MEDIAN(Purchase_Amount), 2) AS monto_mediana
+            ROUND(MIN(monto_compra), 2) AS monto_minimo,
+            ROUND(MAX(monto_compra), 2) AS monto_maximo,
+            ROUND(AVG(monto_compra), 2) AS monto_promedio,
+            ROUND(MEDIAN(monto_compra), 2) AS monto_mediana
         FROM read_parquet(?)
     """
     return conexion.execute(consulta, [ruta]).df()
@@ -91,26 +92,25 @@ def estadisticas_montos(conexion, ruta: str) -> pd.DataFrame:
 
 def calidad_datos(conexion, ruta: str) -> pd.DataFrame:
     """
-    06  Calidad de datos: Nulos, identificadores reales repetidos y estados inválidos
-  
+    06 Calidad de datos: Nulos, identificadores reales repetidos y estados inválidos
     """
     consulta = """
         SELECT 
             COUNT(*) AS total_registros,
             COUNT(*) FILTER (
-                WHERE Transaction_ID IS NULL OR Transaction_ID = 'SIN_ID'
+                WHERE id_transaccion IS NULL OR id_transaccion = 'SIN_ID'
             ) AS ids_desconocidos,
-            COUNT(Transaction_ID) FILTER (
-                WHERE Transaction_ID IS NOT NULL AND Transaction_ID <> 'SIN_ID'
-            ) - COUNT(DISTINCT Transaction_ID) FILTER (
-                WHERE Transaction_ID IS NOT NULL AND Transaction_ID <> 'SIN_ID'
+            COUNT(id_transaccion) FILTER (
+                WHERE id_transaccion IS NOT NULL AND id_transaccion <> 'SIN_ID'
+            ) - COUNT(DISTINCT id_transaccion) FILTER (
+                WHERE id_transaccion IS NOT NULL AND id_transaccion <> 'SIN_ID'
             ) AS identificadores_repetidos_reales,
-            COUNT(*) - COUNT(Customer_Age) AS edades_nulas,
-            COUNT(*) - COUNT(Purchase_Amount) AS montos_nulos,
-            COUNT(*) - COUNT(Repayment_Status) AS estados_nulos,
+            COUNT(*) - COUNT(edad_cliente) AS edades_nulas,
+            COUNT(*) - COUNT(monto_compra) AS montos_nulos,
+            COUNT(*) - COUNT(estado_pago_original) AS estados_nulos,
             COUNT(*) FILTER (
-                WHERE Repayment_Status IS NOT NULL
-                  AND Repayment_Status NOT IN ('Paid On Time', 'Late Payment', 'Defaulted')
+                WHERE estado_pago_original IS NOT NULL
+                  AND estado_pago_original NOT IN ('Paid On Time', 'Late Payment', 'Defaulted')
             ) AS estados_invalidos
         FROM read_parquet(?)
     """

@@ -20,32 +20,32 @@ def kpis_generales(conexion, origen) -> pd.DataFrame:
             COUNT(*) AS total_transacciones,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 0
+                WHERE clase_fraude = 0
             ) AS transacciones_legitimas,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 1
+                WHERE clase_fraude = 1
             ) AS transacciones_fraudulentas,
 
             ROUND(
                 100.0 * COUNT(*) FILTER (
-                    WHERE "Class" = 1
+                    WHERE clase_fraude = 1
                 ) / NULLIF(COUNT(*), 0),
                 4
             ) AS tasa_fraude_pct,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total,
 
             ROUND(
-                SUM("Amount") FILTER (
-                    WHERE "Class" = 1
+                SUM(monto) FILTER (
+                    WHERE clase_fraude = 1
                 ), 2
             ) AS monto_transacciones_fraudulentas,
 
             ROUND(
-                AVG("Amount"), 2
+                AVG(monto), 2
             ) AS monto_promedio
 
         FROM read_parquet(?)
@@ -65,37 +65,37 @@ def resumen_por_clase(conexion, origen) -> pd.DataFrame:
 
     consulta = """
         SELECT
-            "Class" AS clase,
+            clase_fraude AS clase,
 
-            transaction_status AS tipo_transaccion,
+            estado_transaccion AS tipo_transaccion,
 
             COUNT(*) AS cantidad_transacciones,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total,
 
             ROUND(
-                AVG("Amount"), 2
+                AVG(monto), 2
             ) AS monto_promedio,
 
             ROUND(
-                MEDIAN("Amount"), 2
+                MEDIAN(monto), 2
             ) AS monto_mediano,
 
             ROUND(
-                MIN("Amount"), 2
+                MIN(monto), 2
             ) AS monto_minimo,
 
             ROUND(
-                MAX("Amount"), 2
+                MAX(monto), 2
             ) AS monto_maximo
 
         FROM read_parquet(?)
 
         GROUP BY
-            "Class",
-            transaction_status
+            clase_fraude,
+            estado_transaccion
 
         ORDER BY clase
     """
@@ -116,34 +116,34 @@ def transacciones_por_dia(conexion, origen) -> pd.DataFrame:
 
     consulta = """
         SELECT
-            elapsed_day AS dia_relativo,
+            dia_transcurrido AS dia_relativo,
 
             COUNT(*) AS total_transacciones,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 0
+                WHERE clase_fraude = 0
             ) AS transacciones_legitimas,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 1
+                WHERE clase_fraude = 1
             ) AS transacciones_fraudulentas,
 
             ROUND(
                 100.0 * COUNT(*) FILTER (
-                    WHERE "Class" = 1
+                    WHERE clase_fraude = 1
                 ) / NULLIF(COUNT(*), 0),
                 4
             ) AS tasa_fraude_pct,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total
 
         FROM read_parquet(?)
 
-        GROUP BY elapsed_day
+        GROUP BY dia_transcurrido
 
-        ORDER BY elapsed_day
+        ORDER BY dia_transcurrido
     """
 
     return conexion.execute(
@@ -163,23 +163,23 @@ def transacciones_por_hora(conexion, origen) -> pd.DataFrame:
 
     consulta = """
         SELECT
-            elapsed_hour AS hora_relativa,
+            hora_transcurrida AS hora_relativa,
 
             COUNT(*) AS total_transacciones,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total,
 
             ROUND(
-                AVG("Amount"), 2
+                AVG(monto), 2
             ) AS monto_promedio
 
         FROM read_parquet(?)
 
-        GROUP BY elapsed_hour
+        GROUP BY hora_transcurrida
 
-        ORDER BY elapsed_hour
+        ORDER BY hora_transcurrida
     """
 
     return conexion.execute(
@@ -199,28 +199,28 @@ def calidad_datos(conexion, origen) -> pd.DataFrame:
             COUNT(*) AS registros_totales,
 
             COUNT(*) FILTER (
-                WHERE is_zero_amount
+                WHERE es_monto_cero
             ) AS montos_cero,
 
             COUNT(*) FILTER (
-                WHERE is_exact_duplicate_group
+                WHERE es_grupo_duplicado_exacto
             ) AS registros_en_grupos_duplicados,
 
             COUNT(*) FILTER (
-                WHERE is_repeat_exact
+                WHERE es_repeticion_exacta
             ) AS repeticiones_adicionales,
 
             COUNT(*) FILTER (
-                WHERE "Amount" < 0
+                WHERE monto < 0
             ) AS montos_negativos,
 
             COUNT(*) FILTER (
-                WHERE "Time" < 0
+                WHERE tiempo_segundos < 0
             ) AS tiempos_negativos,
 
             COUNT(*) FILTER (
-                WHERE "Class" IS NULL
-                OR "Class" NOT IN (0, 1)
+                WHERE clase_fraude IS NULL
+                OR clase_fraude NOT IN (0, 1)
             ) AS etiquetas_invalidas
 
         FROM read_parquet(?)
@@ -248,9 +248,9 @@ def impacto_registros_repetidos(
     consulta = """
         WITH datos AS (
             SELECT
-                "Class",
-                "Amount",
-                is_repeat_exact
+                clase_fraude,
+                monto,
+                es_repeticion_exacta
 
             FROM read_parquet(?)
         )
@@ -261,18 +261,18 @@ def impacto_registros_repetidos(
             COUNT(*) AS total_transacciones,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 1
+                WHERE clase_fraude = 1
             ) AS transacciones_fraudulentas,
 
             ROUND(
                 100.0 * COUNT(*) FILTER (
-                    WHERE "Class" = 1
+                    WHERE clase_fraude = 1
                 ) / NULLIF(COUNT(*), 0),
                 4
             ) AS tasa_fraude_pct,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total
 
         FROM datos
@@ -285,23 +285,23 @@ def impacto_registros_repetidos(
             COUNT(*) AS total_transacciones,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 1
+                WHERE clase_fraude = 1
             ) AS transacciones_fraudulentas,
 
             ROUND(
                 100.0 * COUNT(*) FILTER (
-                    WHERE "Class" = 1
+                    WHERE clase_fraude = 1
                 ) / NULLIF(COUNT(*), 0),
                 4
             ) AS tasa_fraude_pct,
 
             ROUND(
-                SUM("Amount"), 2
+                SUM(monto), 2
             ) AS monto_total
 
         FROM datos
 
-        WHERE NOT is_repeat_exact
+        WHERE NOT es_repeticion_exacta
     """
 
     return conexion.execute(

@@ -17,7 +17,6 @@ def validar_datos(df: pd.DataFrame):
     """
 
     if df.empty:
-
         raise ValueError("El dataset está vacío.")
 
     # Identificar columnas faltantes.
@@ -28,7 +27,6 @@ def validar_datos(df: pd.DataFrame):
     ]
 
     if columnas_faltantes:
-
         raise ValueError(
             f"Columnas faltantes: {columnas_faltantes}"
         )
@@ -41,7 +39,6 @@ def validar_datos(df: pd.DataFrame):
     ]
 
     if columnas_invalidas:
-
         raise ValueError(
             f"Columnas no numéricas: {columnas_invalidas}"
         )
@@ -112,9 +109,7 @@ def diagnosticar_datos(df: pd.DataFrame):
     ]
 
     for columna in columnas_numericas:
-
         negativos = (df[columna] < 0).sum()
-
         print(f"{columna}: {negativos:,}")
 
 
@@ -158,7 +153,6 @@ def diagnosticar_datos(df: pd.DataFrame):
     total_clases_validas = legitimas + fraudulentas
 
     if total_clases_validas > 0:
-
         tasa_fraude = (
             fraudulentas / total_clases_validas
         ) * 100
@@ -190,9 +184,7 @@ def diagnosticar_datos(df: pd.DataFrame):
     print("\n[7] VALORES EN CERO")
 
     for columna in ["Time", "Amount"]:
-
         cantidad = (df[columna] == 0).sum()
-
         print(f"{columna}: {cantidad:,}")
 
 
@@ -217,32 +209,6 @@ def diagnosticar_datos(df: pd.DataFrame):
     print(f"Duración del dataset: {duracion_horas:.2f} horas")
 
 
-def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Coordina todas las etapas del proceso
-    de transformación de datos financieros.
-    """
-
-    print("\n[1/4] Validando datos...")
-    validar_datos(df)
-
-    print("\n[2/4] Diagnosticando calidad...")
-    diagnosticar_datos(df)
-
-    print("\n[3/4] Verificando integridad...")
-    df = limpiar_datos(df)
-
-    print("\n[4/4] Enriqueciendo datos...")
-    df = enriquecer_datos(df)
-
-    print("\n========== TRANSFORMACIÓN FINALIZADA ==========")
-
-    print(f"Registros finales: {len(df):,}")
-
-    print(f"Columnas finales: {len(df.columns)}")
-
-    return df
-
 def limpiar_datos(df: pd.DataFrame) -> pd.DataFrame:
     """
     Verifica la integridad de las transacciones
@@ -260,7 +226,6 @@ def limpiar_datos(df: pd.DataFrame) -> pd.DataFrame:
     # Verificar que las columnas requeridas
     # no contengan valores nulos.
     if df[COLUMNAS_REQUERIDAS].isna().any().any():
-
         raise ValueError(
             "Se encontraron valores nulos."
         )
@@ -270,28 +235,24 @@ def limpiar_datos(df: pd.DataFrame) -> pd.DataFrame:
         float("inf"),
         float("-inf")
     ]).any().any():
-
         raise ValueError(
             "Se encontraron valores infinitos."
         )
 
     # Verificar que los tiempos no sean negativos.
     if (df["Time"] < 0).any():
-
         raise ValueError(
             "Se encontraron tiempos negativos."
         )
 
     # Verificar que los montos no sean negativos.
     if (df["Amount"] < 0).any():
-
         raise ValueError(
             "Se encontraron montos negativos."
         )
 
     # Verificar las etiquetas de clasificación.
     if not df["Class"].isin([0, 1]).all():
-
         raise ValueError(
             "Se encontraron etiquetas de fraude inválidas."
         )
@@ -303,6 +264,7 @@ def limpiar_datos(df: pd.DataFrame) -> pd.DataFrame:
     print("Controles de integridad superados.")
 
     return df
+
 
 def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -316,12 +278,10 @@ def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
     # de segundos a minutos.
     df["elapsed_minutes"] = df["Time"] / 60
 
-
     # 2. Obtener el índice de hora transcurrida.
     df["elapsed_hour"] = (
         df["Time"] // 3600
     ).astype("int64")
-
 
     # 3. Identificar el día relativo
     # dentro del periodo observado.
@@ -329,20 +289,17 @@ def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
         (df["Time"] // 86400) + 1
     ).astype("int64")
 
-
     # 4. Generar una etiqueta descriptiva
     # utilizando la clasificación original.
     df["transaction_status"] = df["Class"].map({
-        0: "Legitimate",
-        1: "Fraudulent"
+        0: "Legitima",
+        1: "Fraudulenta"
     })
-
 
     # 5. Identificar transacciones de monto cero.
     df["is_zero_amount"] = (
         df["Amount"] == 0
     )
-
 
     # 6. Marcar todas las filas pertenecientes
     # a grupos de registros idénticos.
@@ -351,14 +308,12 @@ def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
         keep=False
     )
 
-
     # 7. Marcar las repeticiones adicionales,
     # conservando la primera aparición.
     df["is_repeat_exact"] = df.duplicated(
         subset=COLUMNAS_REQUERIDAS,
         keep="first"
     )
-
 
     print("Variables analíticas generadas correctamente.")
 
@@ -374,3 +329,57 @@ def enriquecer_datos(df: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
+
+def renombrar_columnas(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Traduce los nombres de las columnas del DataFrame final a español.
+    """
+    traduccion_columnas = {
+        # Columnas originales (V1-V28 se mantienen por estándar PCA)
+        "Time": "tiempo_segundos",
+        "Amount": "monto",
+        "Class": "clase_fraude",
+
+        # Columnas generadas en enriquecer_datos
+        "elapsed_minutes": "minutos_transcurridos",
+        "elapsed_hour": "hora_transcurrida",
+        "elapsed_day": "dia_transcurrido",
+        "transaction_status": "estado_transaccion",
+        "is_zero_amount": "es_monto_cero",
+        "is_exact_duplicate_group": "es_grupo_duplicado_exacto",
+        "is_repeat_exact": "es_repeticion_exacta"
+    }
+
+    df = df.rename(columns=traduccion_columnas)
+    print("Columnas renombradas a español correctamente.")
+    return df
+
+
+def transformar_datos(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Coordina todas las etapas del proceso
+    de transformación de datos financieros.
+    """
+
+    print("\n[1/5] Validando datos...")
+    validar_datos(df)
+
+    print("\n[2/5] Diagnosticando calidad...")
+    diagnosticar_datos(df)
+
+    print("\n[3/5] Verificando integridad...")
+    df = limpiar_datos(df)
+
+    print("\n[4/5] Enriqueciendo datos...")
+    df = enriquecer_datos(df)
+
+    print("\n[5/5] Renombrando columnas a español...")
+    df = renombrar_columnas(df)
+
+    print("\n========== TRANSFORMACIÓN FINALIZADA ==========")
+
+    print(f"Registros finales: {len(df):,}")
+
+    print(f"Columnas finales: {len(df.columns)}")
+
+    return df

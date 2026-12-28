@@ -106,13 +106,12 @@ def validar_carga(
     print("\n========== VALIDACIÓN DE CARGA ==========")
 
     # Obtener las cantidades esperadas
-    # desde el DataFrame original.
-
+    # desde el DataFrame transformado.
     registros_esperados = len(df)
 
-    legitimas_esperadas = (df["Class"] == 0).sum()
+    legitimas_esperadas = (df["clase_fraude"] == 0).sum()
 
-    fraudulentas_esperadas = (df["Class"] == 1).sum()
+    fraudulentas_esperadas = (df["clase_fraude"] == 1).sum()
 
     # Consultar directamente el archivo generado.
     consulta = """
@@ -120,11 +119,11 @@ def validar_carga(
             COUNT(*) AS total_registros,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 0
+                WHERE clase_fraude = 0
             ) AS transacciones_legitimas,
 
             COUNT(*) FILTER (
-                WHERE "Class" = 1
+                WHERE clase_fraude = 1
             ) AS transacciones_fraudulentas
 
         FROM read_parquet(?)
@@ -241,4 +240,3 @@ def cargar_datos(df: pd.DataFrame) -> str:
     finally:
 
         conexion.close()
-
