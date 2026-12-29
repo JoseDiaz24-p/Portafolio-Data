@@ -5,34 +5,33 @@ import duckdb
 import pandas as pd
 
 
-# Obtener la ruta raíz del proyecto,
-# independientemente de dónde se ejecute el programa.
+# Obtener la ruta raíz del proyecto.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Ruta de almacenamiento local.
+# Destino de almacenamiento local.
 LOCAL_OUTPUT = (
     BASE_DIR
     / "output"
-    / "bnpl_dataset_clean.parquet"
+    / "bnpl_clean.parquet"
 )
 
 
-# Ruta de almacenamiento en Amazon S3.
+# Destino de almacenamiento en Amazon S3.
 S3_OUTPUT = (
     "s3://portfolio-data-engineering-jose-2026/"
     "bnpl-data-pipeline/"
     "processed/"
-    "bnpl_dataset_clean.parquet"
+    "bnpl_clean.parquet"
 )
 
 
 def conectar_duckdb(modo: str):
     """
-    Crea una conexión con DuckDB.
+    Crea una conexión con DuckDB en memoria.
 
-    Si el modo es S3, habilita el acceso
-    a AWS mediante las credenciales configuradas.
+    Configura las extensiones de AWS
+    únicamente cuando se utiliza el modo S3.
     """
 
     conexion = duckdb.connect(database=":memory:")
@@ -41,16 +40,16 @@ def conectar_duckdb(modo: str):
 
         if modo == "s3":
 
-            # Habilitar acceso a almacenamiento remoto.
+            # Habilitar el almacenamiento remoto.
             conexion.execute("INSTALL httpfs;")
             conexion.execute("LOAD httpfs;")
 
-            # Habilitar la extensión de AWS.
+            # Habilitar las credenciales de AWS.
             conexion.execute("INSTALL aws;")
             conexion.execute("LOAD aws;")
 
-            # Recuperar las credenciales AWS configuradas
-            # en el entorno sin escribirlas en el código.
+            # Recuperar las credenciales configuradas
+            # sin almacenarlas directamente en el código.
             conexion.execute("""
                 CREATE SECRET aws_s3 (
                     TYPE s3,
@@ -70,12 +69,12 @@ def conectar_duckdb(modo: str):
 
 def determinar_destino(modo: str) -> str:
     """
-    Determina dónde se almacenará el archivo Parquet.
+    Selecciona el destino del archivo procesado.
     """
 
     if modo == "local":
 
-        # Crear la carpeta output si no existe.
+        # Crear la carpeta output automáticamente.
         LOCAL_OUTPUT.parent.mkdir(
             parents=True,
             exist_ok=True
@@ -94,27 +93,101 @@ def determinar_destino(modo: str) -> str:
         )
 
 
+def validar_carga(
+    conexion,
+    df: pd.DataFrame,
+    destino: str
+):
+    """
+    Verifica que los registros, montos y
+    estados de pago se conserven después de la carga.
+    """
+
+    print("\n========== VALIDACIÓN DE CARGA ==========")
+
+    # Obtener las métricas esperadas desde el DataFrame.
+    registros_esperados = len(df)
+    monto_total_esperado = float(df["monto_compra"].sum())
+    pagos_al_dia_esperados = (df["estado_pago"] == "Al Día").sum()
+    pagos_tardios_esperados = (df["estado_pago"] == "Pago Tardío").sum()
+    incumplimientos_esperados = (df["estado_pago"] == "Incumplimiento").sum()
+
+    # Consultar directamente el archivo Parquet generado.
+    consulta = """
+        SELECT
+            COUNT(*) AS total_registros,
+            COALESCE(SUM(monto_compra), 0.0) AS monto_total,
+            COUNT(*) FILTER (
+                WHERE estado_pago = 'Al Día'
+            ) AS pagos_al_dia,
+            COUNT(*) FILTER (
+                WHERE estado_pago = 'Pago Tardío'
+            ) AS pagos_tardios,
+            COUNT(*) FILTER (
+                WHERE estado_pago = 'Incumplimiento'
+            ) AS incumplimientos
+        FROM read_parquet(?)
+    """
+
+    resultado = conexion.execute(
+        consulta,
+        [destino]
+    ).fetchone()
+
+    registros_cargados = resultado[0]
+    monto_total_cargado = float(resultado[1])
+    pagos_al_dia_cargados = resultado[2]
+    pagos_tardios_cargados = resultado[3]
+    incumplimientos_cargados = resultado[4]
+
+    # Validar la cantidad total de registros.
+    if registros_cargados != registros_esperados:
+        raise ValueError(
+            "La cantidad de registros cargados no coincide."
+        )
+
+    # Validar que el monto total acumulado no haya variado.
+    if abs(monto_total_cargado - monto_total_esperado) > 0.01:
+        raise ValueError(
+            "El monto total de compras cambió tras la carga."
+        )
+
+    # Validar la distribución de estados de pago.
+    if (
+        pagos_al_dia_cargados != pagos_al_dia_esperados
+        or pagos_tardios_cargados != pagos_tardios_esperados
+        or incumplimientos_cargados != incumplimientos_esperados
+    ):
+        raise ValueError(
+            "La distribución de estados de pago cambió tras la carga."
+        )
+
+    print(f"Registros almacenados: {registros_cargados:,}")
+    print(f"Monto total almacenado: {monto_total_cargado:,.2f}")
+    print(f"Pagos al día: {pagos_al_dia_cargados:,}")
+    print(f"Pagos tardíos: {pagos_tardios_cargados:,}")
+    print(f"Incumplimientos: {incumplimientos_cargados:,}")
+    print("Validación de carga exitosa.")
+
+
 def cargar_datos(df: pd.DataFrame) -> str:
     """
-    Almacena los datos procesados en formato Parquet.
-
-    Por defecto utiliza almacenamiento local.
-    Opcionalmente permite almacenarlos en Amazon S3.
+    Almacena las transacciones BNPL procesadas
+    en formato Parquet con compresión ZSTD.
 
     Devuelve la ruta del archivo generado.
     """
 
     print("\n========== CARGA DE DATOS ==========")
 
-    # Evitar almacenar un dataset vacío.
+    # Evitar la carga de un dataset vacío.
     if df.empty:
 
         raise ValueError(
-            "No se puede cargar un DataFrame vacío."
+            "No se puede almacenar un dataset vacío."
         )
 
-    # Obtener el modo de carga.
-    # Si no existe la variable, utilizar local.
+    # Obtener la modalidad de almacenamiento.
     modo = os.getenv(
         "LOAD_MODE",
         "local"
@@ -122,25 +195,27 @@ def cargar_datos(df: pd.DataFrame) -> str:
 
     print(f"Modo de almacenamiento: {modo}")
 
-    # Obtener la ruta de destino.
+    # Determinar la ruta de destino.
     destino = determinar_destino(modo)
 
-    # Crear la conexión según el modo seleccionado.
+    # Establecer la conexión.
     conexion = conectar_duckdb(modo)
 
     try:
 
-        # Registrar el DataFrame como una relación
-        # temporal dentro de DuckDB.
-        conexion.register("datos_limpios", df)
+        # Registrar el DataFrame como una
+        # relación temporal de DuckDB.
+        conexion.register(
+            "transacciones_bnpl",
+            df
+        )
 
-        # Preparar la ruta para su uso en SQL.
+        # Escapar comillas para utilizar la ruta en SQL.
         destino_sql = destino.replace("'", "''")
 
-        # Exportar los datos a formato Parquet
-        # utilizando compresión ZSTD.
+        # Exportar las transacciones a Parquet.
         conexion.execute(f"""
-            COPY datos_limpios
+            COPY transacciones_bnpl
             TO '{destino_sql}'
             (
                 FORMAT PARQUET,
@@ -148,24 +223,15 @@ def cargar_datos(df: pd.DataFrame) -> str:
             );
         """)
 
-        # Verificar que el archivo pueda leerse
-        # y contenga la cantidad esperada de registros.
-        registros_cargados = conexion.execute("""
-            SELECT COUNT(*)
-            FROM read_parquet(?)
-        """, [destino]).fetchone()[0]
+        # Verificar los registros y métricas
+        # después de generar el archivo.
+        validar_carga(
+            conexion,
+            df,
+            destino
+        )
 
-        # Comprobar la integridad de la carga.
-        if registros_cargados != len(df):
-
-            raise ValueError(
-                "La cantidad de registros almacenados "
-                "no coincide con los registros originales."
-            )
-
-        print("Carga finalizada correctamente.")
-
-        print(f"Registros cargados: {registros_cargados:,}")
+        print("\nCarga finalizada correctamente.")
 
         print(f"Destino: {destino}")
 
@@ -173,5 +239,4 @@ def cargar_datos(df: pd.DataFrame) -> str:
 
     finally:
 
-        # Cerrar la conexión incluso si ocurre un error.
         conexion.close()
