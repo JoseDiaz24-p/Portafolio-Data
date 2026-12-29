@@ -202,7 +202,7 @@ def test_13_carga_parquet(df_base_sintetico, tmp_path, monkeypatch):
         con.close()
 
 
-def test_14_consultas_analiticas(df_base_sintetico, tmp_path):
+def test_14_consultas_analiticas(df_base_sintetico, tmp_path, monkeypatch):
     """TEST-14: Consultas analíticas y analizar_datos() -> Seis resultados coherentes y montos exactos."""
     # Construimos el escenario exacto de 5 filas con montos: 150.0, 320.5, 90.0, 150.0, 320.5
     # Suma = 1031.00 | Promedio = 206.20 | Min = 90.00 | Max = 320.50 | Mediana = 150.00
@@ -215,7 +215,10 @@ def test_14_consultas_analiticas(df_base_sintetico, tmp_path):
 
     df_limpio = transformar_datos(df_escenario)
     ruta_parquet = str(tmp_path / "analytics_test.parquet")
-    df_limpio.to_parquet(ruta_parquet, index=False)
+
+    monkeypatch.setenv("LOAD_MODE", "local")
+    monkeypatch.setattr("src.load.determinar_destino", lambda *args, **kwargs: ruta_parquet)
+    cargar_datos(df_limpio)
 
     # Ejecutamos la función principal analizar_datos()
     resultados_pipeline = analizar_datos(ruta_parquet)
@@ -251,7 +254,7 @@ def test_14_consultas_analiticas(df_base_sintetico, tmp_path):
         con.close()
 
 
-def test_15_identificadores_desconocidos_en_auditoria(df_base_sintetico, tmp_path):
+def test_15_identificadores_desconocidos_en_auditoria(df_base_sintetico, tmp_path, monkeypatch):
     """
     TEST-15: Escenario simultáneo con:
     - 2 identificadores desconocidos ('SIN_ID')
@@ -274,7 +277,10 @@ def test_15_identificadores_desconocidos_en_auditoria(df_base_sintetico, tmp_pat
 
     df_limpio = transformar_datos(df_escenario)
     ruta_parquet = str(tmp_path / "auditoria_sin_id.parquet")
-    df_limpio.to_parquet(ruta_parquet, index=False)
+
+    monkeypatch.setenv("LOAD_MODE", "local")
+    monkeypatch.setattr("src.load.determinar_destino", lambda *args, **kwargs: ruta_parquet)
+    cargar_datos(df_limpio)
 
     con = duckdb.connect(":memory:")
     try:
