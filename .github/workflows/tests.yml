@@ -46,9 +46,12 @@ jobs:
           - windows-latest
 
         # Proyectos que serán evaluados.
+        # Proyectos que serán evaluados.
         project:
           - 01-nyc-taxi-data-pipeline
+          - 02-bnpl-data-pipeline
           - 03-credit-card-fraud-pipeline
+
 
     runs-on: ${{ matrix.os }}
 
