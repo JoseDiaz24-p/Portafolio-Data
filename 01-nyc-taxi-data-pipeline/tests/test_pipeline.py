@@ -157,11 +157,11 @@ def test_conservar_montos_negativos(dataset_prueba):
 
     df = transformar_datos(dataset_prueba)
 
-    negativos = df.loc[df["total_amount"] < 0]
+    negativos = df.loc[df["monto_total"] < 0]
 
     assert len(negativos) == 1
 
-    assert negativos["has_negative_amount"].all()
+    assert negativos["tiene_monto_negativo"].all()
 
 
 def test_conservar_pasajeros_desconocidos(dataset_prueba):
@@ -172,9 +172,9 @@ def test_conservar_pasajeros_desconocidos(dataset_prueba):
 
     df = transformar_datos(dataset_prueba)
 
-    assert df["passenger_count"].isna().sum() == 1
+    assert df["cantidad_pasajeros"].isna().sum() == 1
 
-    assert df["is_passenger_unknown"].sum() == 1
+    assert df["es_pasajero_desconocido"].sum() == 1
 
 
 def test_detectar_duracion_y_distancia_cero(
@@ -187,11 +187,11 @@ def test_detectar_duracion_y_distancia_cero(
 
     df = transformar_datos(dataset_prueba)
 
-    assert df["is_zero_duration"].sum() == 1
+    assert df["es_duracion_cero"].sum() == 1
 
-    assert df["is_zero_distance"].sum() == 1
+    assert df["es_distancia_cero"].sum() == 1
 
-    assert df["valid_duration_distance"].sum() == 2
+    assert df["duracion_distancia_valida"].sum() == 2
 
 
 def test_transformacion_completa(dataset_prueba):
@@ -255,4 +255,4 @@ def test_carga_y_analisis_local(
 
     assert kpis.iloc[0][
         "monto_total_registrado_usd"
-    ] == 10.0
+    ] == pytest.approx(10.0)

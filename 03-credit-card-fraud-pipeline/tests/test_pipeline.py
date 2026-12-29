@@ -179,21 +179,21 @@ def test_variables_temporales(dataset_prueba):
 
     resultado = transformar_datos(dataset_prueba)
 
-    assert resultado["elapsed_minutes"].tolist() == [
+    assert resultado["minutos_transcurridos"].tolist() == [
         0.0,
         0.0,
         60.0,
         1440.0
     ]
 
-    assert resultado["elapsed_hour"].tolist() == [
+    assert resultado["hora_transcurrida"].tolist() == [
         0,
         0,
         1,
         24
     ]
 
-    assert resultado["elapsed_day"].tolist() == [
+    assert resultado["dia_transcurrido"].tolist() == [
         1,
         1,
         1,
@@ -209,11 +209,11 @@ def test_clasificacion_transacciones(dataset_prueba):
 
     resultado = transformar_datos(dataset_prueba)
 
-    assert resultado["transaction_status"].tolist() == [
-        "Legitimate",
-        "Legitimate",
-        "Fraudulent",
-        "Legitimate"
+    assert resultado["estado_transaccion"].tolist() == [
+        "Legitima",
+        "Legitima",
+        "Fraudulenta",
+        "Legitima"
     ]
 
 
@@ -227,9 +227,9 @@ def test_conservar_montos_cero(dataset_prueba):
 
     assert len(resultado) == 4
 
-    assert resultado["is_zero_amount"].sum() == 1
+    assert resultado["es_monto_cero"].sum() == 1
 
-    assert resultado["is_zero_amount"].tolist() == [
+    assert resultado["es_monto_cero"].tolist() == [
         False,
         False,
         False,
@@ -249,12 +249,12 @@ def test_identificar_repeticiones(dataset_prueba):
 
     # Dos registros pertenecen al grupo duplicado.
     assert resultado[
-        "is_exact_duplicate_group"
+        "es_grupo_duplicado_exacto"
     ].sum() == 2
 
     # Solamente uno es una repetición adicional.
     assert resultado[
-        "is_repeat_exact"
+        "es_repeticion_exacta"
     ].sum() == 1
 
 
